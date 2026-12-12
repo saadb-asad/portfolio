@@ -1,0 +1,233 @@
+// Builds the blog from Markdown files in content/posts into static pages.
+//
+//   npm run build:blog
+//
+// Output (all generated, safe to delete and rebuild):
+//   blog/index.html          the post list
+//   blog/<slug>/index.html   one page per post
+//   blog/feed.xml            RSS feed
+//   sitemap.xml              home page, blog index and every post
+//
+// Post file: content/posts/<slug>.md  (a leading YYYY-MM-DD- in the file name is dropped from the URL)
+// Files starting with "_" and posts with `draft: true` are skipped.
+//
+// Front matter:
+//   title:        required
+//   date:         required, YYYY-MM-DD
+//   description:  required, one or two sentences (used as the lede, the search snippet and the RSS summary)
+//   type:         required, one of: ml, build-log, note, essay
+//   tags:         optional list
+//   updated:      optional YYYY-MM-DD
+//   draft:        optional, true keeps the post out of the build
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import matter from 'gray-matter';
+import { marked } from 'marked';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SITE = 'https://saadbinasad.dev';
+const POSTS_DIR = path.join(ROOT, 'content', 'posts');
+const OUT = path.join(ROOT, 'blog');
+const TYPES = { ml: 'ML write-up', 'build-log': 'Build log', note: 'Short note', essay: 'Essay' };
+const OG_IMAGE = `${SITE}/assets/og.png`;
+
+marked.use({ gfm: true });
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const fmtDate = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const slugify = (t) => t.toLowerCase().replace(/<[^>]*>/g, '').replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const readingMinutes = (md) => Math.max(1, Math.round(md.split(/\s+/).filter(Boolean).length / 220));
+
+// ---------- read posts ----------
+function loadPosts() {
+  if (!fs.existsSync(POSTS_DIR)) return [];
+  const posts = [];
+  for (const file of fs.readdirSync(POSTS_DIR).sort()) {
+    if (!file.endsWith('.md') || file.startsWith('_')) continue;
+    const { data, content } = matter(fs.readFileSync(path.join(POSTS_DIR, file), 'utf8'));
+    if (data.draft === true) continue;
+    for (const k of ['title', 'date', 'description', 'type']) {
+      if (!data[k]) throw new Error(`${file}: missing front matter field "${k}"`);
+    }
+    const date = data.date instanceof Date ? data.date.toISOString().slice(0, 10) : String(data.date);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`${file}: date must look like 2026-03-14`);
+    if (!TYPES[data.type]) throw new Error(`${file}: type must be one of ${Object.keys(TYPES).join(', ')}`);
+    const slug = file.replace(/\.md$/, '').replace(/^\d{4}-\d{2}-\d{2}-/, '');
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) throw new Error(`${file}: the URL slug "${slug}" may only use lowercase letters, numbers and hyphens`);
+    const updated = data.updated ? (data.updated instanceof Date ? data.updated.toISOString().slice(0, 10) : String(data.updated)) : date;
+    let html = marked.parse(content);
+    html = html.replace(/<h([23])>(.*?)<\/h\1>/g, (_, l, t) => `<h${l} id="${slugify(t)}">${t}</h${l}>`);
+    posts.push({ slug, title: String(data.title), date, updated, description: String(data.description), type: data.type, tags: (data.tags || []).map(String), html, minutes: readingMinutes(content) });
+  }
+  const slugs = new Set();
+  for (const p of posts) { if (slugs.has(p.slug)) throw new Error(`two posts share the URL slug "${p.slug}"`); slugs.add(p.slug); }
+  return posts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+
+// ---------- shared page pieces ----------
+function head({ title, description, urlPath, ogType = 'website', jsonLd = '' }) {
+  const url = SITE + urlPath;
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}" />
+<meta name="author" content="Saad Bin Asad" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+<link rel="canonical" href="${url}" />
+<meta name="theme-color" content="#0b0d0e" />
+<link rel="alternate" type="application/rss+xml" title="Saad Bin Asad: blog" href="${SITE}/blog/feed.xml" />
+<meta property="og:type" content="${ogType}" />
+<meta property="og:site_name" content="Saad Bin Asad" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:url" content="${url}" />
+<meta property="og:title" content="${esc(title)}" />
+<meta property="og:description" content="${esc(description)}" />
+<meta property="og:image" content="${OG_IMAGE}" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="${esc(title)}" />
+<meta name="twitter:description" content="${esc(description)}" />
+<meta name="twitter:image" content="${OG_IMAGE}" />
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/main.css" />
+<link rel="stylesheet" href="/assets/blog.css" />
+<script src="/assets/js/theme.js"></script>
+${jsonLd}
+</head>
+<body>
+`;
+}
+
+const header = (current) => `<header class="nav">
+  <a href="/" class="nav-brand" aria-label="Saad Bin Asad, home">SBA<span>.</span></a>
+  <div class="nav-right">
+    <nav class="blog-links" aria-label="Primary">
+      <a href="/">Home</a>
+      <a href="/blog/"${current === 'blog' ? ' aria-current="page"' : ''}>Blog</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch to light theme">Light</button>
+  </div>
+</header>
+`;
+
+const footer = `<footer>
+  <div class="foot-row"><span>&copy; ${new Date().getFullYear()} Saad Bin Asad</span><a href="/">Home</a><a href="/blog/feed.xml">RSS</a></div>
+</footer>
+<script src="/assets/js/blog.js"></script>
+</body>
+</html>
+`;
+
+const ld = (obj) => `<script type="application/ld+json">\n${JSON.stringify(obj, null, 2)}\n</script>`;
+const PERSON = { '@type': 'Person', '@id': `${SITE}/#person`, name: 'Saad Bin Asad', url: `${SITE}/` };
+
+// ---------- pages ----------
+function indexPage(posts) {
+  const list = posts.length
+    ? `<ul class="post-list">
+${posts.map((p) => `  <li class="post-item"><a href="/blog/${p.slug}/">
+    <div class="post-meta"><time datetime="${p.date}">${fmtDate(p.date)}</time><br />${esc(TYPES[p.type])}</div>
+    <div><h2>${esc(p.title)}</h2><p>${esc(p.description)}</p>${p.tags.length ? `<div class="post-tags">${p.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}</div>
+  </a></li>`).join('\n')}
+</ul>`
+    : `<p class="empty">No posts yet. The first one is on its way. You can <a href="/blog/feed.xml">follow the RSS feed</a> to hear when it lands.</p>`;
+  const desc = 'Write-ups on machine learning, build logs, short notes and essays by Saad Bin Asad.';
+  return head({
+    title: 'Blog | Saad Bin Asad', description: desc, urlPath: '/blog/',
+    jsonLd: ld({ '@context': 'https://schema.org', '@type': 'Blog', '@id': `${SITE}/blog/#blog`, url: `${SITE}/blog/`, name: 'Saad Bin Asad: blog', description: desc, inLanguage: 'en', author: PERSON,
+      blogPost: posts.map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: `${SITE}/blog/${p.slug}/`, datePublished: p.date })) }),
+  }) + header('blog') + `<main class="blog-main" id="top">
+  <h1 class="blog-title">Blog</h1>
+  <p class="blog-intro">ML write-ups, build logs, short notes and the occasional essay.</p>
+  ${list}
+</main>
+` + footer;
+}
+
+function postPage(p) {
+  return head({
+    title: `${p.title} | Saad Bin Asad`, description: p.description, urlPath: `/blog/${p.slug}/`, ogType: 'article',
+    jsonLd: ld({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated,
+      author: PERSON, mainEntityOfPage: `${SITE}/blog/${p.slug}/`, image: OG_IMAGE, inLanguage: 'en', ...(p.tags.length ? { keywords: p.tags.join(', ') } : {}),
+      publisher: PERSON, isPartOf: { '@type': 'Blog', '@id': `${SITE}/blog/#blog` } }),
+  }) + header('blog') + `<main class="blog-main" id="top">
+  <article>
+    <header class="post-head">
+      <div class="post-meta"><time datetime="${p.date}">${fmtDate(p.date)}</time> &nbsp; ${esc(TYPES[p.type])} &nbsp; ${p.minutes} min read</div>
+      <h1>${esc(p.title)}</h1>
+      <p class="lede">${esc(p.description)}</p>
+    </header>
+    <div class="prose">
+${p.html}
+    </div>
+    <div class="post-foot"><a href="/blog/">All posts</a>${p.tags.length ? `<span class="post-tags">${p.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</span>` : ''}</div>
+  </article>
+</main>
+` + footer;
+}
+
+function feedXml(posts) {
+  const items = posts.map((p) => `    <item>
+      <title>${esc(p.title)}</title>
+      <link>${SITE}/blog/${p.slug}/</link>
+      <guid isPermaLink="true">${SITE}/blog/${p.slug}/</guid>
+      <pubDate>${new Date(p.date + 'T00:00:00Z').toUTCString()}</pubDate>
+      <description>${esc(p.description)}</description>
+${p.tags.map((t) => `      <category>${esc(t)}</category>`).join('\n')}
+    </item>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Saad Bin Asad: blog</title>
+    <link>${SITE}/blog/</link>
+    <description>ML write-ups, build logs, short notes and essays by Saad Bin Asad.</description>
+    <language>en</language>
+    <atom:link href="${SITE}/blog/feed.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+${items}
+  </channel>
+</rss>
+`;
+}
+
+function sitemapXml(posts) {
+  const homeDate = fs.statSync(path.join(ROOT, 'index.html')).mtime.toISOString().slice(0, 10);
+  const blogDate = posts.length ? posts[0].updated > posts[0].date ? posts[0].updated : posts[0].date : homeDate;
+  const url = (loc, lastmod, freq, prio, extra = '') => `  <url>
+    <loc>${loc}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>${freq}</changefreq>
+    <priority>${prio}</priority>${extra}
+  </url>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${[
+    url(`${SITE}/`, homeDate, 'monthly', '1.0', `
+    <image:image>
+      <image:loc>${OG_IMAGE}</image:loc>
+      <image:title>Saad Bin Asad, ML engineer</image:title>
+    </image:image>`),
+    url(`${SITE}/blog/`, blogDate, 'weekly', '0.8'),
+    ...posts.map((p) => url(`${SITE}/blog/${p.slug}/`, p.updated, 'monthly', '0.7')),
+  ].join('\n')}
+</urlset>
+`;
+}
+
+// ---------- write ----------
+const posts = loadPosts();
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(OUT, { recursive: true });
+fs.writeFileSync(path.join(OUT, 'index.html'), indexPage(posts));
+for (const p of posts) {
+  fs.mkdirSync(path.join(OUT, p.slug), { recursive: true });
+  fs.writeFileSync(path.join(OUT, p.slug, 'index.html'), postPage(p));
+}
+fs.writeFileSync(path.join(OUT, 'feed.xml'), feedXml(posts));
+fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemapXml(posts));
+console.log(`blog built: ${posts.length} post${posts.length === 1 ? '' : 's'}`);

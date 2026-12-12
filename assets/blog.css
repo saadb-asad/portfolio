@@ -1,0 +1,54 @@
+/* Blog pages. Tokens, fonts and the nav come from /main.css; this file only adds the reading layout. */
+html { scroll-behavior: smooth; }
+body { min-height: 100dvh; display: flex; flex-direction: column; }
+.blog-links { display: flex; gap: clamp(16px, 3vw, 36px); font-size: 0.95rem; color: var(--muted); }
+.blog-links a { transition: color .3s; }
+.blog-links a:hover, .blog-links a[aria-current="page"] { color: var(--ink); }
+.nav { background: linear-gradient(to bottom, var(--bg) 55%, transparent); }
+
+.blog-main { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 150px var(--pad) 96px; }
+.blog-title { font-family: "Bricolage Grotesque", var(--sans); font-size: clamp(2.6rem, 8vw, 5rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1; color: var(--head); }
+.blog-intro { margin-top: 20px; max-width: 46ch; color: var(--muted); font-size: 1.1rem; }
+
+/* index */
+.post-list { margin-top: clamp(40px, 7vw, 72px); list-style: none; padding: 0; }
+.post-item { border-top: 1px solid var(--line); }
+.post-item:last-child { border-bottom: 1px solid var(--line); }
+.post-item a { display: grid; grid-template-columns: 9.5rem 1fr; gap: 8px 28px; padding: 28px 0; }
+.post-meta { font-family: var(--mono); font-size: .8rem; letter-spacing: .01em; color: var(--muted); }
+.post-item h2 { max-width: none; font-size: clamp(1.35rem, 2.4vw, 1.8rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; color: var(--head); transition: color .3s; }
+.post-item p { margin-top: 8px; color: var(--muted); font-size: 1rem; }
+.post-item a:hover h2 { color: var(--accent); }
+.post-tags { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--mono); font-size: .78rem; color: var(--muted); }
+.empty { margin-top: clamp(40px, 7vw, 72px); padding-top: 28px; border-top: 1px solid var(--line); color: var(--muted); }
+.empty a { color: var(--ink); border-bottom: 1px solid var(--accent); }
+
+/* post */
+.post-head .post-meta { margin-bottom: 18px; }
+.post-head h1 { font-family: "Bricolage Grotesque", var(--sans); font-size: clamp(2.2rem, 6vw, 3.8rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; color: var(--head); }
+.post-head .lede { margin-top: 20px; max-width: 52ch; color: var(--muted); font-size: 1.2rem; }
+.prose { margin-top: clamp(36px, 6vw, 64px); font-size: 1.0625rem; line-height: 1.75; }
+.prose > * + * { margin-top: 1.25em; }
+.prose h2 { max-width: none; margin-top: 2.2em; font-size: 1.7rem; font-weight: 600; letter-spacing: -0.035em; line-height: 1.15; color: var(--head); }
+.prose h3 { margin-top: 1.9em; font-size: 1.28rem; font-weight: 600; letter-spacing: -0.025em; line-height: 1.25; color: var(--head); }
+.prose a { color: var(--ink); border-bottom: 1px solid var(--accent); }
+.prose a:hover { color: var(--accent); }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: .4em; }
+.prose blockquote { padding-left: 18px; border-left: 2px solid var(--accent); color: var(--muted); }
+.prose code { font-family: var(--mono); font-size: .88em; padding: .12em .35em; background: rgba(var(--ink-rgb), .08); }
+.prose pre { overflow-x: auto; padding: 18px 20px; background: rgba(var(--ink-rgb), .06); border: 1px solid var(--line); line-height: 1.6; }
+.prose pre code { padding: 0; background: none; font-size: .86rem; }
+.prose img { max-width: 100%; height: auto; display: block; }
+.prose hr { border: 0; border-top: 1px solid var(--line); }
+.prose table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.prose th, .prose td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+.post-foot { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: .95rem; }
+.post-foot a { color: var(--ink); border-bottom: 1px solid var(--accent); }
+
+@media (max-width: 767px) {
+  .blog-main { padding-top: 120px; padding-bottom: 72px; }
+  .post-item a { grid-template-columns: 1fr; padding: 22px 0; }
+  .nav-brand, .theme-toggle { padding-block: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

@@ -1,0 +1,13 @@
+{
+  "name": "saadbinasad-dev",
+  "private": true,
+  "type": "module",
+  "description": "Static portfolio and Markdown blog for saadbinasad.dev",
+  "scripts": {
+    "build:blog": "node scripts/build-blog.mjs"
+  },
+  "devDependencies": {
+    "gray-matter": "^4.0.3",
+    "marked": "^18.4.1"
+  }
+}
