@@ -5,7 +5,8 @@
   "description": "Static portfolio and Markdown blog for saadbinasad.dev",
   "scripts": {
     "build": "node scripts/build-blog.mjs",
-    "build:blog": "node scripts/build-blog.mjs"
+    "build:blog": "node scripts/build-blog.mjs",
+    "dist": "node scripts/make-dist.mjs"
   },
   "devDependencies": {
     "gray-matter": "^4.0.3",
