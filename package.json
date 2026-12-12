@@ -4,6 +4,7 @@
   "type": "module",
   "description": "Static portfolio and Markdown blog for saadbinasad.dev",
   "scripts": {
+    "build": "node scripts/build-blog.mjs",
     "build:blog": "node scripts/build-blog.mjs"
   },
   "devDependencies": {
