@@ -1,598 +1,273 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Saad Bin Asad - ML Engineer & Software Developer</title>
-  <meta name="description"
-    content="Portfolio of Saad Bin Asad (SH4DY) - ML Engineering student, Kaggle competitor, and AI researcher. Projects in LLMs, cognitive benchmarks, and full-stack AI systems." />
-  <meta name="author" content="Saad Bin Asad" />
-  <meta name="keywords" content="Saad Bin Asad, SH4DY, ML Engineer, Machine Learning, AI Researcher, Kaggle, Software Developer, Python, Deep Learning, Generative AI" />
-  <link rel="canonical" href="https://saadbinasad.vercel.app/" />
-  <meta name="google-site-verification" content="j_Kq7-vwP9FEKScrTeF2AY4mOk7qB49AiL4bvva82j4" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Saad Bin Asad | ML Engineer</title>
+<meta name="description" content="Saad Bin Asad is an ML engineer. Models, data pipelines and full-stack products, from messy data to something people use. Open to internships and research." />
+<meta name="author" content="Saad Bin Asad" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+<link rel="canonical" href="https://saadbinasad.dev/" />
+<meta name="google-site-verification" content="j_Kq7-vwP9FEKScrTeF2AY4mOk7qB49AiL4bvva82j4" />
+<meta name="theme-color" content="#0b0d0e" />
+<link rel="alternate" type="application/rss+xml" title="Saad Bin Asad: blog" href="https://saadbinasad.dev/blog/feed.xml" />
 
-  <!-- Open Graph / Facebook -->
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://saadbinasad.vercel.app/" />
-  <meta property="og:title" content="Saad Bin Asad - ML Engineer & Software Developer" />
-  <meta property="og:description" content="Portfolio of Saad Bin Asad (SH4DY) - ML Engineering student, Kaggle competitor, and AI researcher. Projects in LLMs, cognitive benchmarks, and full-stack AI systems." />
-  <meta property="og:image" content="https://github.com/saadb-asad.png" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Saad Bin Asad" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:url" content="https://saadbinasad.dev/" />
+<meta property="og:title" content="Saad Bin Asad | ML Engineer" />
+<meta property="og:description" content="Saad Bin Asad is an ML engineer. Models, data pipelines and full-stack products, from messy data to something people use. Open to internships and research." />
+<meta property="og:image" content="https://saadbinasad.dev/assets/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Saad Bin Asad | ML Engineer" />
+<meta name="twitter:description" content="Saad Bin Asad is an ML engineer. Models, data pipelines and full-stack products, from messy data to something people use. Open to internships and research." />
+<meta name="twitter:image" content="https://saadbinasad.dev/assets/og.png" />
 
-  <!-- Twitter -->
-  <meta property="twitter:card" content="summary_large_image" />
-  <meta property="twitter:url" content="https://saadbinasad.vercel.app/" />
-  <meta property="twitter:title" content="Saad Bin Asad - ML Engineer & Software Developer" />
-  <meta property="twitter:description" content="Portfolio of Saad Bin Asad (SH4DY) - ML Engineering student, Kaggle competitor, and AI researcher. Projects in LLMs, cognitive benchmarks, and full-stack AI systems." />
-  <meta property="twitter:image" content="https://github.com/saadb-asad.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap"
-    rel="stylesheet" />
-  <link rel="stylesheet" href="main.css">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/main.css" />
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") === "light" ? "light" : "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
+<script>
+/* accent colour: derive readable shades per theme from any picked colour, then decide whether the gate shows */
+(function () {
+  var DEFAULT = '#ef8a3f', root = document.documentElement;
+  function h2r(h) { h = h.replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+  function lum(c) { var f = function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); }
+  function cr(a, b) { var x = lum(a), y = lum(b); if (x < y) { var t = x; x = y; y = t; } return (x + .05) / (y + .05); }
+  function toHsl(c) { var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, h = 0, s = 0, d = mx - mn; if (d) { s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; } return [h, s, l]; }
+  function fromHsl(h, s, l) { function f(p, q, t) { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; } var q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q; return [f(p, q, h + 1 / 3), f(p, q, h), f(p, q, h - 1 / 3)].map(function (v) { return Math.round(v * 255); }); }
+  function tune(c, bgs, min, dir) { var o = toHsl(c), cand = c; for (var n = 0, l = o[2]; n < 100 && l >= 0 && l <= 1; n++, l += dir * .01) { cand = fromHsl(o[0], o[1], l); if (bgs.every(function (b) { return cr(cand, b) >= min; })) return cand; } return cand; }
+  function shade(c, dl) { var o = toHsl(c); return fromHsl(o[0], o[1], Math.min(1, Math.max(0, o[2] + dl))); }
+  function hex(c) { return '#' + c.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join(''); }
+  function rgbs(c) { return c.join(', '); }
+  var DB = [11, 13, 14], LB = [243, 244, 242], WH = [255, 255, 255];
+  window.applyAccent = function (h) {
+    var st = document.getElementById('accent-style');
+    if (!h || h.toLowerCase() === DEFAULT) { if (st) st.textContent = ''; return; }
+    var c = h2r(h), d = tune(c, [DB], 4.5, 1), dd = tune(c, [DB], 3, 1), l = tune(c, [LB, WH], 4.5, -1), ld = tune(c, [LB], 3, -1);
+    if (!st) { st = document.createElement('style'); st.id = 'accent-style'; document.head.appendChild(st); }
+    st.textContent = ':root{--accent:' + hex(d) + ';--accent-rgb:' + rgbs(d) + ';--dot-accent-rgb:' + rgbs(dd) + ';--link-rgb:' + rgbs(dd) + ';--accent-hover:' + hex(shade(d, .08)) + '}' +
+      ':root[data-theme="light"]{--accent:' + hex(l) + ';--accent-rgb:' + rgbs(l) + ';--dot-accent-rgb:' + rgbs(ld) + ';--accent-hover:' + hex(shade(l, -.08)) + '}';
+  };
+  var saved = null, force = /[?&]gate/.test(location.search);
+  try { saved = localStorage.getItem('accent'); } catch (e) {}
+  if (saved) window.applyAccent(saved);
+  var isBot = /bot|crawl|spider|slurp|lighthouse|pagespeed|headless|prerender/i.test(navigator.userAgent);
+  root.dataset.gate = ((saved && !force) || isBot) ? 'done' : 'open';
+  window.__gatePromise = new Promise(function (res) { window.__gateDone = res; });
+  if (root.dataset.gate === 'done') window.__gateDone();
+})();
+</script>
+<noscript><style>.gate{display:none}html[data-gate=open]{overflow:auto}.sr{position:static;width:auto;height:auto;clip:auto;white-space:normal;font-size:clamp(3rem,10vw,8rem);letter-spacing:-.05em;line-height:1;padding:100px var(--pad) 24px}</style></noscript>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://saadbinasad.dev/#website",
+      "url": "https://saadbinasad.dev/",
+      "name": "Saad Bin Asad",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://saadbinasad.dev/#person" }
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": "https://saadbinasad.dev/#profile",
+      "url": "https://saadbinasad.dev/",
+      "name": "Saad Bin Asad | ML Engineer",
+      "isPartOf": { "@id": "https://saadbinasad.dev/#website" },
+      "about": { "@id": "https://saadbinasad.dev/#person" },
+      "mainEntity": { "@id": "https://saadbinasad.dev/#person" },
+      "dateModified": "2026-12-12",
+      "primaryImageOfPage": { "@type": "ImageObject", "url": "https://saadbinasad.dev/assets/og.png", "width": 1200, "height": 630 }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://saadbinasad.dev/#person",
+      "name": "Saad Bin Asad",
+      "alternateName": "SH4DY",
+      "url": "https://saadbinasad.dev/",
+      "image": "https://saadbinasad.dev/assets/og.png",
+      "email": "contact@saadbinasad.dev",
+      "jobTitle": "ML Engineer",
+      "description": "Saad Bin Asad is an ML engineer. Models, data pipelines and full-stack products, from messy data to something people use. Open to internships and research.",
+      "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of Sialkot" },
+      "knowsAbout": ["Machine learning", "Data pipelines", "Python", "SQL", "pandas", "NumPy", "scikit-learn", "LightGBM", "XGBoost", "PyTorch", "Flask", "React", "Supabase", "Cloudflare"],
+      "sameAs": [
+        "https://github.com/saadb-asad",
+        "https://linkedin.com/in/saad-bin-asad",
+        "https://scholar.google.com/citations?user=1huNnuMAAAAJ&hl=en"
+      ]
+    }
+  ]
+}
+</script>
 </head>
-
 <body>
 
-  <div class="layout">
-
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <img src="https://github.com/saadb-asad.png" class="sidebar-avatar" style="object-fit: cover;"
-        alt="Saad Bin Asad" />
-      <div class="sidebar-name">Saad Bin Asad</div>
-      <div class="sidebar-handle">// SH4DY</div>
-
-      <nav>
-        <a href="#about" class="active">About</a>
-        <a href="#work">Work</a>
-        <a href="#education">Education</a>
-        <a href="#projects">Projects</a>
-        <a href="#engineering">Engineering</a>
-        <a href="#contact">Contact</a>
-      </nav>
-
-      <div class="sidebar-footer">
-        <div class="status-dot">open to roles</div>
-        <div class="sidebar-links">
-          <a href="mailto:saadbasad18@gmail.com">E-mail</a>
-          <a href="https://github.com/saadb-asad" target="_blank">github</a>
-          <a href="https://linkedin.com/in/saad-bin-asad" target="_blank">linkedin</a>
-          <a href="https://scholar.google.com/citations?user=1huNnuMAAAAJ&hl=en" target="_blank">scholar</a>
-        </div>
-        <button id="theme-toggle" class="theme-toggle" onclick="toggleTheme()">☀ light mode</button>
-      </div>
-    </aside>
-
-    <!-- Main -->
-    <main class="main">
-
-      <!-- Hero / About -->
-      <section id="about">
-        <div class="hero-eyebrow">ML Engineer · AI Researcher · Kaggle Competitor</div>
-        <h1 class="hero-name reveal">Saad<br /><em>Bin Asad</em></h1>
-        <div class="hero-tagline">// University of Sialkot · Pakistan</div>
-
-        <div class="hero-bio reveal">
-          <p>I'm a Software Engineering student specialising in ML systems, building things that sit at the intersection
-            of research and production. My work spans cognitive benchmarks, ensemble pipelines, AR applications, and
-            offline AI tooling.</p>
-          <p>Currently pursuing the <strong>Microsoft AI/ML Professional Certificate</strong> and recently accepted into
-            the <strong>Algoverse AI Research Program</strong>. Active Kaggle competitor with hands-on experience
-            designing evaluation frameworks for frontier models.</p>
-          <p>I care about benchmarks that mean something, models that do something useful, and code that's actually
-            readable.</p>
-        </div>
-
-        <div class="hero-cta reveal">
-          <a href="mailto:saadbasad18@gmail.com" class="btn btn-primary">get in touch ↗</a>
-          <a href="https://github.com/saadb-asad" target="_blank" class="btn btn-ghost">github</a>
-          <a href="https://linkedin.com/in/saad-bin-asad" target="_blank" class="btn btn-ghost">linkedin</a>
-          <a href="https://scholar.google.com/citations?user=1huNnuMAAAAJ&hl=en" target="_blank" class="btn btn-ghost">scholar</a>
-        </div>
-      </section>
-
-      <!-- Work -->
-      <section id="work">
-        <div class="section-label">Work Experience</div>
-
-        <div class="work-item reveal">
-          <div class="work-meta">
-            <div class="work-date">2025 – Present</div>
-            <div class="work-loc">Remote</div>
-            <div class="work-badge">INTERN</div>
-          </div>
-          <div>
-            <div class="work-company">Zidio Development</div>
-            <div class="work-role">// ML Engineering Intern</div>
-            <ul class="work-bullets">
-              <li>Joining as part of an active cohort working on real-world ML engineering tasks and development
-                workflows.</li>
-              <li>Navigated international payment processing constraints to secure the internship position.</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="work-item reveal">
-          <div class="work-meta">
-            <div class="work-date">2024 – 2025</div>
-            <div class="work-loc">Kaggle</div>
-            <div class="work-badge">COMPETITION</div>
-          </div>
-          <div>
-            <div class="work-company">Kaggle Competitions</div>
-            <div class="work-role">// Independent ML Engineer</div>
-            <ul class="work-bullets">
-              <li>Designed <strong>CognitivePrism v2.0</strong> — a 604-item adversarial cognitive benchmark submitted
-                to the Google DeepMind × Kaggle competition, spanning five tracks including invented phonological
-                language and collective theory of mind tasks.</li>
-              <li>Built a complete NYC Taxi Trip Duration pipeline using LightGBM/XGBoost ensemble with haversine
-                features and KMeans geo-clustering.</li>
-              <li>Benchmark architecture built around "epistemic resilience under adversarial pressure" with Morphic
-                Grammar, Epistemic Archaeology, Adversarial Camouflage, Constraint Lattice, and Institutional Cognition
-                tracks.</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="work-item reveal">
-          <div class="work-meta">
-            <div class="work-date">2024</div>
-            <div class="work-loc">Pakistan</div>
-            <div class="work-badge">RESEARCH</div>
-          </div>
-          <div>
-            <div class="work-company">Algoverse AI Research</div>
-            <div class="work-role">// Accepted Research Participant</div>
-            <ul class="work-bullets">
-              <li>Accepted into a selective AI research program. Applied ML research with focus on model evaluation
-                methodologies and LLM failure modes.</li>
-              <li>Benchmark contamination research background spanning MMLU, HumanEval, and GSM8K.</li>
-            </ul>
-          </div>
-        </div>
-
-      </section>
-
-      <!-- Education -->
-      <section id="education">
-        <div class="section-label">Education</div>
-
-        <div class="edu-item reveal">
-          <div class="work-meta">
-            <div class="work-date">2022 – 2026</div>
-            <div class="work-loc">Sialkot, PK</div>
-          </div>
-          <div>
-            <div class="edu-school">UNIVERSITY OF SIALKOT</div>
-            <div class="edu-degree">B.Sc. Software Engineering</div>
-            <div class="edu-detail">Focused on AI/ML systems, data structures, and software architecture. Active in ML
-              theory — RNNs, LSTM/GRU, gradient dynamics, and deep learning foundations.</div>
-          </div>
-        </div>
-
-        <div class="edu-item reveal">
-          <div class="work-meta">
-            <div class="work-date">In Progress</div>
-            <div class="work-loc">Online</div>
-          </div>
-          <div>
-            <div class="edu-school">MICROSOFT</div>
-            <div class="edu-degree">AI/ML Professional Certificate</div>
-            <div class="edu-detail">Hands-on certification covering applied machine learning engineering, model
-              deployment, and Azure AI services. Currently in progress.</div>
-          </div>
-        </div>
-
-      </section>
-
-      <!-- Projects -->
-      <section id="projects">
-        <div class="section-label">Projects</div>
-
-        <div class="projects-grid">
-
-          <div class="project-card reveal">
-            <div class="project-name">CognitivePrism v2.0</div>
-            <div class="project-desc">604-item adversarial cognitive benchmark for Google DeepMind × Kaggle. Tests
-              epistemic resilience across invented language, math paradigm shifts, and collective theory of mind.</div>
-            <div class="project-tags">
-              <span class="tag">Python</span>
-              <span class="tag">NLP</span>
-              <span class="tag">Benchmarking</span>
-              <span class="tag">LLM Evaluation</span>
-            </div>
-            <div class="project-links">
-              <a href="https://github.com/saadb-asad" target="_blank">GitHub ↗</a>
-            </div>
-          </div>
-
-          <div class="project-card reveal">
-            <div class="project-name">NYC Taxi Pipeline</div>
-            <div class="project-desc">LightGBM/XGBoost ensemble for trip duration prediction. Features haversine
-              distance calculations, KMeans geo-cluster features, and thorough EDA.</div>
-            <div class="project-tags">
-              <span class="tag">LightGBM</span>
-              <span class="tag">XGBoost</span>
-              <span class="tag">Scikit-learn</span>
-              <span class="tag">Kaggle</span>
-            </div>
-            <div class="project-links">
-              <a href="https://github.com/saadb-asad" target="_blank">GitHub ↗</a>
-            </div>
-          </div>
-
-          <div class="project-card reveal">
-            <div class="project-name">Omnicheck / Antigravity</div>
-            <div class="project-desc">Offline AI coding assistant powered by Google Gemini. Runs locally without
-              internet dependency — designed for restricted or air-gapped dev environments.</div>
-            <div class="project-tags">
-              <span class="tag">Python</span>
-              <span class="tag">Gemini API</span>
-              <span class="tag">Offline AI</span>
-              <span class="tag">CLI Tool</span>
-            </div>
-            <div class="project-links">
-              <a href="https://github.com/saadb-asad" target="_blank">GitHub ↗</a>
-            </div>
-          </div>
-
-          <div class="project-card reveal">
-            <div class="project-name">nazARa</div>
-            <div class="project-desc">Augmented reality application built in C++ with a Supabase backend. Clean
-              class-based OOP architecture with real-time database sync.</div>
-            <div class="project-tags">
-              <span class="tag">C++</span>
-              <span class="tag">Supabase</span>
-              <span class="tag">AR</span>
-              <span class="tag">OOP</span>
-            </div>
-            <div class="project-links">
-              <a href="https://github.com/saadb-asad" target="_blank">GitHub ↗</a>
-            </div>
-          </div>
-
-          <div class="project-card reveal">
-            <div class="project-name">Automated CRM System</div>
-            <div class="project-desc">Full-stack CRM pipeline built with Python, T-SQL, and Azure Data Studio. Automated
-              data workflows and reporting for operational use.</div>
-            <div class="project-tags">
-              <span class="tag">Python</span>
-              <span class="tag">T-SQL</span>
-              <span class="tag">Azure</span>
-              <span class="tag">Data Studio</span>
-            </div>
-            <div class="project-links">
-              <a href="https://github.com/saadb-asad" target="_blank">GitHub ↗</a>
-            </div>
-          </div>
-
-          <div class="project-card reveal">
-            <div class="project-name">EdTech Market Report</div>
-            <div class="project-desc">Deep research report on Pakistan's EdTech landscape. Covers competitors (Maqsad,
-              Taleem360, Edkasa) and 13 original content strategy ideas.</div>
-            <div class="project-tags">
-              <span class="tag">Research</span>
-              <span class="tag">Pakistan</span>
-              <span class="tag">EdTech</span>
-              <span class="tag">Strategy</span>
-            </div>
-          </div>
-
-        </div>
-
-        <div class="kaggle-banner reveal">
-          <div class="kaggle-banner-label">Kaggle · Active Competitor</div>
-          <div class="kaggle-banner-text">Actively competing in ML challenges — building pipelines that combine feature
-            engineering rigour with modern ensemble methods. CognitivePrism v2.0 is the most complex project to date: a
-            benchmark designed to stress-test frontier LLMs in ways standard evals miss.</div>
-        </div>
-
-      </section>
-
-      <!-- Engineering / Skills -->
-      <section id="engineering">
-        <div class="section-label">Engineering</div>
-
-        <div class="skills-block reveal">
-          <div class="skills-category">Languages</div>
-          <div class="skills-list">
-            <span class="skill-chip">Python</span>
-            <span class="skill-chip">C++</span>
-            <span class="skill-chip">T-SQL</span>
-            <span class="skill-chip">JavaScript</span>
-            <span class="skill-chip">HTML / CSS</span>
-          </div>
-        </div>
-
-        <div class="skills-block reveal">
-          <div class="skills-category">Machine Learning</div>
-          <div class="skills-list">
-            <span class="skill-chip">scikit-learn</span>
-            <span class="skill-chip">LightGBM</span>
-            <span class="skill-chip">XGBoost</span>
-            <span class="skill-chip">NumPy</span>
-            <span class="skill-chip">Pandas</span>
-            <span class="skill-chip">PyTorch</span>
-            <span class="skill-chip">RNN / LSTM / GRU</span>
-            <span class="skill-chip">NLP</span>
-            <span class="skill-chip">LLM Evaluation</span>
-            <span class="skill-chip">RAG Systems</span>
-          </div>
-        </div>
-
-        <div class="skills-block reveal">
-          <div class="skills-category">Infrastructure & Tools</div>
-          <div class="skills-list">
-            <span class="skill-chip">Azure Data Studio</span>
-            <span class="skill-chip">Supabase</span>
-            <span class="skill-chip">Google Gemini API</span>
-            <span class="skill-chip">Git</span>
-            <span class="skill-chip">Kaggle</span>
-            <span class="skill-chip">VS Code</span>
-          </div>
-        </div>
-
-        <div class="skills-block reveal">
-          <div class="skills-category">Currently Studying</div>
-          <div class="skills-list">
-            <span class="skill-chip">Microsoft AI/ML Certificate</span>
-            <span class="skill-chip">Transformer Architecture</span>
-            <span class="skill-chip">DSA (Systematic)</span>
-            <span class="skill-chip">Algoverse Research</span>
-          </div>
-        </div>
-
-        <!-- Achievements -->
-        <div style="margin-top: 48px;">
-          <div class="section-label" style="margin-bottom: 20px;">Achievements</div>
-
-          <div class="achievement-item reveal">
-            <div class="ach-icon">★</div>
-            <div class="ach-text">Accepted into the <strong>Algoverse AI Research Program</strong> — a selective cohort
-              for applied AI/ML research.</div>
-          </div>
-
-          <div class="achievement-item reveal">
-            <div class="ach-icon">★</div>
-            <div class="ach-text">Designed <strong>CognitivePrism v2.0</strong>, a 604-item adversarial benchmark
-              submitted to the Google DeepMind × Kaggle LLM evaluation competition.</div>
-          </div>
-
-          <div class="achievement-item reveal">
-            <div class="ach-icon">★</div>
-            <div class="ach-text">Built a competitive ML pipeline for the Kaggle NYC Taxi Trip Duration challenge using
-              LightGBM/XGBoost ensembles with geo-clustering features.</div>
-          </div>
-
-          <div class="achievement-item reveal">
-            <div class="ach-icon">★</div>
-            <div class="ach-text">Developed nazARa — an augmented reality application in C++ with real-time Supabase
-              backend integration.</div>
-          </div>
-        </div>
-
-      </section>
-
-      <!-- Contact -->
-      <section id="contact">
-        <div class="section-label">Get in Touch</div>
-
-        <p class="hero-bio reveal" style="margin-bottom: 32px;">I'm actively looking for ML engineering internships,
-          research roles, and interesting collaborations. If you're working on something worth thinking about, reach
-          out.</p>
-
-        <div class="contact-grid reveal">
-          <a href="mailto:saadbasad18@gmail.com" class="contact-link">
-            <div class="contact-link-icon">@</div>
-            <div class="contact-link-text">
-              <span class="contact-link-label">Email</span>
-              <span class="contact-link-val">saadbasad18@gmail.com</span>
-            </div>
-          </a>
-          <a href="https://github.com/saadb-asad" target="_blank" class="contact-link">
-            <div class="contact-link-icon">&lt;/&gt;</div>
-            <div class="contact-link-text">
-              <span class="contact-link-label">GitHub</span>
-              <span class="contact-link-val">github.com/saadb-asad</span>
-            </div>
-          </a>
-          <a href="https://linkedin.com/in/saad-bin-asad" target="_blank" class="contact-link">
-            <div class="contact-link-icon">in</div>
-            <div class="contact-link-text">
-              <span class="contact-link-label">LinkedIn</span>
-              <span class="contact-link-val">saad-bin-asad</span>
-            </div>
-          </a>
-          <a href="https://scholar.google.com/citations?user=1huNnuMAAAAJ&hl=en" target="_blank" class="contact-link">
-            <div class="contact-link-icon">gs</div>
-            <div class="contact-link-text">
-              <span class="contact-link-label">Google Scholar</span>
-              <span class="contact-link-val">Saad Bin Asad</span>
-            </div>
-          </a>
-
-          <div class="contact-link">
-            <div class="contact-link-icon">#</div>
-            <div class="contact-link-text">
-              <span class="contact-link-label">Phone</span>
-              <span class="contact-link-val">+92-328-6159076</span>
-            </div>
-          </div>
-
-          <a href="https://www.kaggle.com" target="_blank" class="contact-link">
-            <div class="contact-link-icon">K</div>
-            <div class="contact-link-text">
-              <span class="contact-link-label">Kaggle</span>
-              <span class="contact-link-val">Active Competitor</span>
-            </div>
-          </a>
-        </div>
-      </section>
-
-
-    </main>
+<div class="gate" id="gate" data-nosnippet role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <div class="gate-in">
+    <p class="gate-h" id="gate-title">What colour do you see me in<span class="gate-dot">?</span></p>
+    <p class="gate-name" aria-hidden="true">Saad Bin Asad</p>
+    <div class="gate-sw" role="group" aria-label="Colour">
+      <button class="sw" type="button" data-c="#ef8a3f" data-mood="Ember" data-line="Warm, and a bit stubborn." style="--c:#ef8a3f" aria-label="Orange, Ember"></button>
+      <button class="sw" type="button" data-c="#5b9cff" data-mood="Signal" data-line="Calm and exact." style="--c:#5b9cff" aria-label="Blue, Signal"></button>
+      <button class="sw" type="button" data-c="#3fc1b0" data-mood="Tide" data-line="Patient, hard to rattle." style="--c:#3fc1b0" aria-label="Teal, Tide"></button>
+      <button class="sw" type="button" data-c="#ef6f8a" data-mood="Flush" data-line="Loud, in a friendly way." style="--c:#ef6f8a" aria-label="Rose, Flush"></button>
+      <button class="sw" type="button" data-c="#e8c547" data-mood="Static" data-line="Hard to ignore." style="--c:#e8c547" aria-label="Yellow, Static"></button>
+      <button class="sw" type="button" data-c="#6fcf7f" data-mood="Canopy" data-line="Grows quietly." style="--c:#6fcf7f" aria-label="Green, Canopy"></button>
+      <label class="sw sw-custom" data-mood="Yours" data-line="Any colour works. I will keep it readable." aria-label="Custom colour"><input type="color" value="#ef8a3f"><span aria-hidden="true">+</span></label>
+    </div>
+    <p class="gate-p" id="gate-mood" aria-live="polite">Pick one and the whole site follows.</p>
+    <button class="gate-skip" type="button" data-c="#ef8a3f">Keep orange</button>
   </div>
+</div>
 
-  <footer>
-    <div class="footer-copy">© 2026 Saad Bin Asad · All Rights Reserved</div>
-    <div class="footer-copy">Built with passion · <code>SH4DY</code></div>
-  </footer>
+<canvas id="field" aria-hidden="true"></canvas>
 
+<header class="nav">
+  <a href="#top" class="nav-brand" aria-label="Saad Bin Asad, back to top">SBA<span>.</span></a>
+  <div class="nav-right"><nav class="nav-links" aria-label="Primary">
+    <a href="#work">Work</a>
+    <a href="#method">Method</a>
+    <a href="/blog/">Blog</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Switch to light theme"><span>Light</span></button>
+  <button class="colour-btn" type="button">Colour</button>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  <a class="nav-cta" href="#contact">Contact</a></div>
+</header>
 
+<nav class="menu" id="menu" aria-label="Menu"><a href="#work">Work</a><a href="#method">Method</a><a href="/blog/">Blog</a><a class="go-contact" href="#contact">Contact</a><button class="menu-colour" type="button">Colour</button></nav>
 
-  <script>
-    // Blur Text Animation Class
-    class BlurText {
-      constructor(element, options = {}) {
-        this.element = element;
-        this.options = {
-          animateBy: options.animateBy || 'words',
-          direction: options.direction || 'top',
-          delay: options.delay || 150,
-          duration: options.duration || 0.5,
-          threshold: options.threshold || 0.1,
-          rootMargin: options.rootMargin || '0px 0px -40px 0px'
-        };
+<main id="top">
 
-        this.init();
-      }
+  <section class="s hero" data-form="0">
+    <h1 class="sr">Saad Bin Asad</h1>
+    <span class="pill reveal">Open to internships and research</span>
+    <p class="hero-sub reveal"><span>ML engineer</span> building models and the products around them.</p>
+    <div class="cta-row reveal">
+      <a class="btn btn-primary" href="#contact"><span>Contact</span><span class="ico" aria-hidden="true">&#8599;</span></a>
+      <a class="btn btn-ghost" href="#work"><span>Work</span><span class="ico" aria-hidden="true">&#8595;</span></a>
+    </div>
+  </section>
 
-      init() {
-        this.element.setAttribute('data-animate-by', this.options.animateBy);
-        if (this.options.direction === 'bottom') {
-          this.element.classList.add('direction-bottom');
-        }
+  <section class="s beat" data-form="1">
+    <div class="copy">
+      <h2 class="reveal">Messy data comes in.</h2>
+      <p class="lede reveal">Missing values, duplicate rows, columns nobody documented. Most of the job starts here.</p>
+      <div class="tests">
+        <div class="row reveal"><div class="core"><b>Customer records.</b> Pulled with SQL, cleaned in pandas before anything is modelled.</div></div>
+        <div class="row reveal"><div class="core"><b>Chatbot messages.</b> English, Hindi and Hinglish, sometimes in the same sentence.</div></div>
+      </div>
+      <div class="beat-tags"><span class="tags reveal"><i>SQL</i><i>pandas</i><i>NumPy</i><i>T-SQL</i></span></div>
+    </div>
+  </section>
 
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach(entry => {
-              if (entry.isIntersecting) {
-                this.animate();
-                observer.unobserve(entry.target);
-              }
-            });
-          },
-          {
-            threshold: this.options.threshold,
-            rootMargin: this.options.rootMargin
-          }
-        );
+  <section class="s beat" data-form="2">
+    <div class="copy">
+      <h2 class="reveal">Structure comes out.</h2>
+      <p class="lede reveal">Features, a model, and a pipeline that finds the groups hiding in the noise.</p>
+      <div class="tests">
+        <div class="row reveal"><div class="core"><b>Features.</b> Haversine distance, geo-clusters and cyclic time encoding for taxi trips.</div></div>
+        <div class="row reveal"><div class="core"><b>Models.</b> Gradient-boosted ensembles and scikit-learn classifiers, tuned on held-out data.</div></div>
+      </div>
+      <div class="beat-tags"><span class="tags reveal"><i>scikit-learn</i><i>LightGBM</i><i>XGBoost</i><i>PyTorch</i></span></div>
+    </div>
+  </section>
 
-        observer.observe(this.element);
-      }
+  <section class="s beat" data-form="3">
+    <div class="copy">
+      <h2 class="reveal">Then it <em>ships.</em></h2>
+      <p class="lede reveal">An API, an interface, and a real user on the other end.</p>
+      <div class="tests">
+        <div class="row reveal"><div class="core"><b>Backends.</b> Flask REST APIs that keep conversation context between turns.</div></div>
+        <div class="row reveal"><div class="core"><b>Products.</b> React on Cloudflare with Supabase behind it, built end to end.</div></div>
+      </div>
+      <div class="beat-tags"><span class="tags reveal"><i>Flask</i><i>React</i><i>Supabase</i><i>Cloudflare</i></span></div>
+    </div>
+  </section>
 
-      animate() {
-        const spans = this.element.querySelectorAll('span');
-        spans.forEach((span, index) => {
-          const delay = (index * this.options.delay) / 1000;
-          span.style.animationDelay = delay + 's';
-          span.classList.add('animate');
-        });
-      }
+  <section class="s how" id="method" data-form="4">
+    <div class="copy">
+      <h2 class="reveal">Test first. Then build.</h2>
+      <p class="lede reveal">I write the evaluation before the model, so every change is measured against something that can embarrass it.</p>
+      <div class="tests">
+        <div class="row reveal"><div class="core"><b>Taxi trip duration.</b> LightGBM and XGBoost, checked against held-out trips.</div></div>
+        <div class="row reveal"><div class="core"><b>Churn prediction.</b> Classifier judged on who actually left.</div></div>
+        <div class="row reveal"><div class="core"><b>Support chatbot.</b> Language detection tested on Hinglish mid-sentence.</div></div>
+      </div>
+    </div>
+  </section>
 
-      splitText() {
-        const html = this.element.innerHTML;
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = html;
+  <section class="s work" id="work" data-form="4" data-dim="1">
+    <h2 class="reveal">Selected work</h2>
+    <div class="grid">
+      <a class="tile feature t1 reveal" href="https://github.com/saadb-asad" target="_blank" rel="noopener">
+        <div class="core">
+          <div class="tile-top"><div><h3>Squadwear</h3><p>Full-stack ecommerce platform. React on Cloudflare, a Python backend and Supabase. Currently tuning auth and login latency.</p></div><span class="go" aria-hidden="true">&#8599;</span></div>
+          <span class="tags"><i>React</i><i>Python</i><i>Supabase</i><i>Cloudflare</i></span>
+        </div>
+      </a>
+      <a class="tile t2 reveal" href="https://github.com/saadb-asad" target="_blank" rel="noopener">
+        <div class="core">
+          <div class="tile-top"><div><h3>Support chatbot</h3><p>Flask REST backend with persistent context, sentiment analysis and English, Hindi and Hinglish support.</p></div><span class="go" aria-hidden="true">&#8599;</span></div>
+          <span class="tags"><i>Flask</i><i>LLM API</i><i>Chart.js</i></span>
+        </div>
+      </a>
+      <a class="tile t3 reveal" href="https://github.com/saadb-asad" target="_blank" rel="noopener">
+        <div class="core">
+          <div class="tile-top"><div><h3>NYC Taxi pipeline</h3><p>Trip duration ensemble with haversine and geo-cluster features.</p></div><span class="go" aria-hidden="true">&#8599;</span></div>
+          <span class="tags"><i>LightGBM</i><i>XGBoost</i></span>
+        </div>
+      </a>
+      <a class="tile t4 reveal" href="https://github.com/saadb-asad" target="_blank" rel="noopener">
+        <div class="core">
+          <div class="tile-top"><div><h3>Lead qualification</h3><p>Scores B2B leads with a self-hosted open-weight LLM in n8n and returns a plain-language summary to the owner.</p></div><span class="go" aria-hidden="true">&#8599;</span></div>
+          <span class="tags"><i>n8n</i><i>Open-weight LLM</i></span>
+        </div>
+      </a>
+      <a class="tile t5 reveal" href="https://github.com/saadb-asad" target="_blank" rel="noopener">
+        <div class="core">
+          <div class="tile-top"><div><h3>nazARa</h3><p>Real-time augmented reality backend with live database sync between clients.</p></div><span class="go" aria-hidden="true">&#8599;</span></div>
+          <span class="tags"><i>C++</i><i>Supabase</i></span>
+        </div>
+      </a>
+      <a class="tile t6 reveal" href="https://github.com/saadb-asad" target="_blank" rel="noopener">
+        <div class="core">
+          <div class="tile-top"><div><h3>Campus Navigator</h3><p>Multi-floor pathfinding in C++ with Dijkstra, BFS and fuzzy room-name matching.</p></div><span class="go" aria-hidden="true">&#8599;</span></div>
+          <span class="tags"><i>C++</i><i>Graphs</i></span>
+        </div>
+      </a>
+    </div>
+    <a class="btn btn-ghost more reveal" href="https://github.com/saadb-asad" target="_blank" rel="noopener"><span>More on GitHub</span><span class="ico" aria-hidden="true">&#8599;</span></a>
+  </section>
 
-        let text = '';
-        tempDiv.childNodes.forEach(node => {
-          if (node.nodeType === Node.TEXT_NODE) {
-            text += node.textContent;
-          } else if (node.nodeType === Node.ELEMENT_NODE) {
-            text += node.textContent;
-          }
-        });
+  <section class="s contact" id="contact" data-form="5">
+    <p class="hero-sub reveal">Have a role, a project, or a research question? Write to me.</p>
+    <a class="btn btn-primary btn-lg reveal" href="mailto:contact@saadbinasad.dev"><span>contact@saadbinasad.dev</span></a>
+    <div class="contact-links reveal">
+      <a href="https://github.com/saadb-asad" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://linkedin.com/in/saad-bin-asad" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://scholar.google.com/citations?user=1huNnuMAAAAJ&hl=en" target="_blank" rel="noopener">Scholar</a>
+      <a href="/blog/">Blog</a>
+    </div>
+  </section>
 
-        return this.options.animateBy === 'words'
-          ? text.split(/\s+/)
-          : text.split('');
-      }
-    }
+</main>
 
-    // Initialize blur text animations
-    document.addEventListener('DOMContentLoaded', () => {
-      const blurElements = document.querySelectorAll('.blur-text');
-      blurElements.forEach(el => {
-        const words = el.innerText.trim().split(/\s+/);
-        const html = el.innerHTML;
+<footer>
+  <p class="foot-tag">Test first.<br>Then build.</p>
+  <div class="foot-row"><span>&copy; 2026 Saad Bin Asad</span><a href="/blog/">Blog</a></div>
+</footer>
 
-        // Rebuild HTML with spans around words
-        let newHTML = '';
-        let wordIndex = 0;
-        let i = 0;
-
-        while (i < html.length) {
-          if (html[i] === '<') {
-            // Find end of tag
-            let tagEnd = html.indexOf('>', i);
-            newHTML += html.substring(i, tagEnd + 1);
-            i = tagEnd + 1;
-          } else {
-            // Find word boundary
-            let wordStart = i;
-            while (i < html.length && html[i] !== '<' && html[i] !== ' ' && html[i] !== '\n') {
-              i++;
-            }
-            if (i > wordStart) {
-              newHTML += `<span>${html.substring(wordStart, i)}</span>`;
-            }
-
-            // Add spaces/newlines
-            while (i < html.length && (html[i] === ' ' || html[i] === '\n') && html[i] !== '<') {
-              newHTML += html[i];
-              i++;
-            }
-          }
-        }
-
-        el.innerHTML = newHTML;
-        new BlurText(el, { animateBy: 'words', direction: 'top', delay: 150 });
-      });
-    });
-
-    // Theme toggle
-    function toggleTheme() {
-      const isLight = document.body.classList.toggle('light');
-      document.getElementById('theme-toggle').textContent = isLight ? '☾ dark mode' : '☀ light mode';
-    }
-
-    // Active nav on scroll
-    const sections = document.querySelectorAll('section[id]');
-    const navLinks = document.querySelectorAll('nav a');
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          navLinks.forEach(a => {
-            a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id);
-          });
-        }
-      });
-    }, { threshold: 0.3 });
-
-    sections.forEach(s => observer.observe(s));
-
-    // Reveal on scroll
-    const revealEls = document.querySelectorAll('.reveal');
-    const revealObserver = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          e.target.classList.add('visible');
-          revealObserver.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-
-    revealEls.forEach(el => revealObserver.observe(el));
-
-    // Stagger reveal children in sections
-    document.querySelectorAll('.reveal').forEach((el, i) => {
-      el.style.transitionDelay = (i % 4) * 60 + 'ms';
-    });
-  </script>
+<script src="/assets/vendor/gsap.min.js"></script>
+<script src="/assets/vendor/ScrollTrigger.min.js"></script>
+<script src="/assets/js/site.js"></script>
 </body>
-
 </html>
