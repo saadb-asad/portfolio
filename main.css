@@ -130,7 +130,7 @@
   .menu-btn, .menu { display: none; }
 
   @media (max-width: 767px) {
-    :root { --pad: 20px; }
+    :root { --pad: 20px; --u: min(1vw, .52svh); }   /* one text unit from the screen's width and height, so a screen of copy always fits its own screen */
     .nav { padding: 12px var(--pad) 30px; }
     .nav-links, .nav-cta { display: none; }
     .nav-right { gap: 22px; }
@@ -145,27 +145,31 @@
     .menu a.go-contact { color: var(--accent); }
 
     .hero { padding-bottom: calc(clamp(32px, 7vh, 72px) + env(safe-area-inset-bottom)); }
-    .hero-sub { max-width: 22ch; font-size: 1.2rem; }
-    .cta-row { margin-top: 20px; }
+    .hero-sub { max-width: 22ch; font-size: max(17px, calc(var(--u) * 4.9)); }
+    .pill { font-size: max(11px, calc(var(--u) * 3.2)); margin-bottom: calc(var(--u) * 4); }
+    .cta-row { margin-top: calc(var(--u) * 4.5); }
     /* story screens: the visual owns the top half, the copy sits at the bottom */
-    .beat, .how { height: 100svh; min-height: 0; justify-content: flex-end; padding-top: 0; padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+    .beat, .how { height: 100svh; min-height: 0; justify-content: flex-end; padding-top: 0; padding-bottom: calc(var(--u) * 9 + env(safe-area-inset-bottom)); }
     .hero, .contact { min-height: 100svh; }
     /* every screen locks to the viewport as you scroll; svh (not dvh) so the browser bar can't resize them mid-scroll */
     html { scroll-snap-type: y mandatory; overscroll-behavior-y: none; }
     .hero, .beat, .how, .contact { scroll-snap-align: start; scroll-snap-stop: always; }   /* one flick = one screen, never skipping past one */
     .work { scroll-snap-align: start; }      /* taller than the screen, so it still scrolls freely inside; it only snaps at its edges */
     footer { scroll-snap-align: end; }
-    h2 { font-size: clamp(2.1rem, 9.5vw, 2.8rem); max-width: 12ch; }
-    .lede { font-size: 1rem; }
-    .tests { margin-top: 24px; gap: 16px; }
-    .beat .tests { margin-top: 24px; }
-    .beat-tags { margin-top: 16px; }
+    h2 { font-size: max(27px, calc(var(--u) * 9.6)); max-width: 12ch; }
+    .lede { font-size: max(14px, calc(var(--u) * 4.1)); margin-top: calc(var(--u) * 4.5); }
+    .tests, .beat .tests { margin-top: calc(var(--u) * 5); gap: calc(var(--u) * 3.6); }
+    .row .core { font-size: max(14px, calc(var(--u) * 3.9)); padding-left: calc(var(--u) * 4); }
+    .beat-tags { margin-top: calc(var(--u) * 3.6); }
+    .tags i { font-size: max(11px, calc(var(--u) * 3.2)); }
 
     /* selected work: a list of boxes */
     .work { padding-top: 88px; padding-bottom: 56px; }
     .grid { row-gap: 12px; column-gap: 0; }
     .tile { padding: 18px; border: 1px solid var(--line); background: rgba(var(--ink-rgb), .05); }
     .tile .core { padding: 0; gap: 18px; }
+    .tile h3 { font-size: max(19px, calc(var(--u) * 5.2)); }
+    .tile p { font-size: max(14px, calc(var(--u) * 3.9)); }
     .tile:active { background: rgba(var(--ink-rgb), .1); }
 
     .btn { min-height: 48px; padding: 14px 20px; }
