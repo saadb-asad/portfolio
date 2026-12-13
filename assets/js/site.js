@@ -5,8 +5,11 @@
   var canvas = document.getElementById('field');
   var ctx = canvas.getContext('2d');
   var N = window.innerWidth < 768 ? 4500 : 7000;
-  var AM = window.innerWidth < 768 ? 35 : 150, LINK = 140;                       // ambient constellation: point count and link distance
-  var amx = new Float32Array(AM), amy = new Float32Array(AM), avx = new Float32Array(AM), avy = new Float32Array(AM);
+  // background: comets (3D position, perspective-scaled) falling past invisible suns; see descent() and the draw block
+  var NC = window.innerWidth < 768 ? 4 : 7, TP = window.innerWidth < 768 ? 70 : 120;
+  var cox = new Float32Array(NC), coy = new Float32Array(NC), coz = new Float32Array(NC), covx = new Float32Array(NC), covy = new Float32Array(NC), covz = new Float32Array(NC), cage = new Float32Array(NC), clife = new Float32Array(NC), cprox = new Float32Array(NC), csz = new Float32Array(NC), cux = new Float32Array(NC), cuy = new Float32Array(NC), chead = new Int32Array(NC);
+  var ptx = new Float32Array(NC * TP), pty = new Float32Array(NC * TP), ptvx = new Float32Array(NC * TP), ptvy = new Float32Array(NC * TP), pta = new Float32Array(NC * TP), ptl = new Float32Array(NC * TP), ptt = new Uint8Array(NC * TP);
+  var GL_ION, GL_DUST, GL_COMA, GL_CORE;
   var K = 6, nameGap = 4;              // formations: name, noise, clusters, lattice, test, name
   var W = 0, H = 0, dpr = 1, mobile = false;
 
@@ -53,6 +56,7 @@
   function build() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth; H = window.innerHeight; mobile = W < 768;
+    FS = Math.min(24, Math.max(11, Math.sqrt(W * H) / 56));      // comet size follows the screen
     canvas.width = W * dpr; canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
@@ -132,7 +136,8 @@
     firstBuild = false;
     window.__anchor = { ax: ax, ay: ay, R: R };
     var ra = rng(21);
-    for (var q = 0; q < AM; q++) { amx[q] = ra() * W; amy[q] = ra() * H; avx[q] = (ra() - 0.5) * 0.26; avy[q] = (ra() - 0.5) * 0.26; }
+    for (var q = 0; q < NC; q++) { spawn(q, false); cage[q] = ra() * 300; }
+    if (reduce) for (var wq = 0; wq < 320; wq++) descent(wq * 40, 1);
 
     // section map
     var secs = Array.prototype.slice.call(document.querySelectorAll('main .s'));
@@ -155,7 +160,80 @@
 
   function sprite(rgb) { var c = document.createElement('canvas'); c.width = c.height = 32; var g = c.getContext('2d'); g.fillStyle = 'rgb(' + rgb.join(',') + ')'; g.beginPath(); g.arc(16, 16, 15.5, 0, 6.2832); g.fill(); return c; }
   var SPR_A, SPR_I, ACCENT = [239, 138, 63], INK_S = 'rgba(233,237,238,', BOOST = 1, LINKC = [239, 138, 63];
-  function readAccent() { var cs = getComputedStyle(document.documentElement), v = cs.getPropertyValue('--dot-accent-rgb').split(',').map(Number), k = cs.getPropertyValue('--dot-ink-rgb').split(',').map(Number); if (v.length === 3 && !v.some(isNaN)) ACCENT = v; if (k.length === 3 && !k.some(isNaN)) INK_S = 'rgba(' + k.join(',') + ','; var lk = cs.getPropertyValue('--link-rgb').split(',').map(Number); if (lk.length === 3 && !lk.some(isNaN)) LINKC = lk; var bo = parseFloat(cs.getPropertyValue('--dot-boost')); if (bo > 0) BOOST = bo; SPR_A = sprite(ACCENT); SPR_I = sprite(k.length === 3 && !k.some(isNaN) ? k : [233, 237, 238]); }
+  function readAccent() { var cs = getComputedStyle(document.documentElement), v = cs.getPropertyValue('--dot-accent-rgb').split(',').map(Number), k = cs.getPropertyValue('--dot-ink-rgb').split(',').map(Number); if (v.length === 3 && !v.some(isNaN)) ACCENT = v; if (k.length === 3 && !k.some(isNaN)) INK_S = 'rgba(' + k.join(',') + ','; var lk = cs.getPropertyValue('--link-rgb').split(',').map(Number); if (lk.length === 3 && !lk.some(isNaN)) LINKC = lk; var bo = parseFloat(cs.getPropertyValue('--dot-boost')); if (bo > 0) BOOST = bo; SPR_A = sprite(ACCENT); SPR_I = sprite(k.length === 3 && !k.some(isNaN) ? k : [233, 237, 238]); flowerShades(); }
+  // launch one comet: from a screen edge aimed near the middle (so it curves round a sun), or from the centre in the colour-pick burst
+  function spawn(c, burst) {
+    var an, sp;
+    if (burst) { an = (c / NC) * 6.2832 + Math.random() * 0.6; sp = 4 + Math.random() * 2.5; cox[c] = W / 2; coy[c] = H / 2; }
+    else {
+      var side = (Math.random() * 4) | 0, u = Math.random();
+      cox[c] = side === 0 ? -30 : side === 1 ? W + 30 : u * W; coy[c] = side === 2 ? -30 : side === 3 ? H + 30 : u * H;
+      an = Math.atan2(H * (0.3 + Math.random() * 0.4) - coy[c], W * (0.3 + Math.random() * 0.4) - cox[c]); sp = 1.7 + Math.random() * 1.3;
+    }
+    covx[c] = Math.cos(an) * sp; covy[c] = Math.sin(an) * sp;
+    csz[c] = 0.45 + Math.pow(Math.random(), 1.8) * 1.7;                     // random size: mostly small ones, the odd big one
+    coz[c] = 0.3 + Math.random() * 1.7; covz[c] = (Math.random() - 0.5) * 0.004;
+    cage[c] = 0; clife[c] = 900 + Math.random() * 600; cprox[c] = 0.3; cux[c] = -Math.cos(an); cuy[c] = -Math.sin(an);
+    for (var j = 0; j < TP; j++) { pta[c * TP + j] = 1; ptl[c * TP + j] = 0; }
+  }
+  // one step: each comet feels the pull of 4 drifting invisible suns (plus one under the cursor), throws off an ion tail and a dust tail
+  function descent(time, dt) {
+    var tt = time * 0.001, m = Math.min(W, H), G = 1100 * (m / 800), c, w, j;
+    if (bloomPending) { bloomPending = false; for (c = 0; c < NC; c++) spawn(c, true); }       // colour chosen: all comets leave the centre together
+    var wx = [], wy = [], wg = [], we = [];
+    for (w = 0; w < 4; w++) { wx.push(W * (0.5 + 0.36 * Math.sin(tt * 0.05 * (w + 1) + w * 2.1 + 1.2))); wy.push(H * (0.5 + 0.34 * Math.cos(tt * 0.04 * (w + 2) + w * 1.3 + 0.9))); wg.push(G); we.push(m * 0.1); }
+    if (mouse.x > -999) { wx.push(mouse.x); wy.push(mouse.y); wg.push(G * 0.5); we.push(m * 0.05); }
+    for (c = 0; c < NC; c++) {
+      var ax = 0, ay = 0, best = 1e12, bx = 0, by = 0, x = cox[c], y = coy[c];
+      for (w = 0; w < wx.length; w++) {
+        var dx = wx[w] - x, dy = wy[w] - y, r2 = dx * dx + dy * dy, d2 = r2 + we[w] * we[w], inv = wg[w] / (d2 * Math.sqrt(d2));
+        ax += dx * inv; ay += dy * inv;
+        if (r2 < best) { best = r2; bx = dx; by = dy; }
+      }
+      var vx = covx[c] + ax * dt, vy = covy[c] + ay * dt, sp = Math.hypot(vx, vy);
+      if (sp > 7) { vx *= 7 / sp; vy *= 7 / sp; }
+      covx[c] = vx; covy[c] = vy; cox[c] += vx * dt; coy[c] += vy * dt; coz[c] += covz[c] * dt;
+      if (coz[c] < 0.2 || coz[c] > 2.2) covz[c] = -covz[c];
+      cage[c] += dt;
+      var dist = Math.sqrt(best) + 1, ux = -bx / dist, uy = -by / dist, prox = Math.min(1, Math.max(0.25, 1.1 - dist / (m * 0.6)));   // tails point away from the nearest sun and grow as it gets close
+      cux[c] = ux; cuy[c] = uy; cprox[c] += (prox - cprox[c]) * 0.04;
+      var nI = Math.floor(cprox[c] * 3 * csz[c] + Math.random()), nD = Math.floor(cprox[c] * 2 * csz[c] + Math.random()), k, o;
+      for (k = 0; k < nI + nD; k++) {
+        o = c * TP + chead[c]; chead[c] = (chead[c] + 1) % TP;
+        var ion = k < nI, ang = (Math.random() - 0.5) * (ion ? 0.07 : 0.5), ca = Math.cos(ang), sa = Math.sin(ang), rx = ux * ca - uy * sa, ry = ux * sa + uy * ca;
+        ptx[o] = x + (Math.random() - 0.5) * 3; pty[o] = y + (Math.random() - 0.5) * 3; pta[o] = 0; ptt[o] = ion ? 0 : 1;
+        if (ion) { ptvx[o] = rx * (2.4 + Math.random() * 1.2); ptvy[o] = ry * (2.4 + Math.random() * 1.2); ptl[o] = (50 + Math.random() * 25) * (0.7 + csz[c] * 0.3); }                        // ion: fast, dead straight
+        else { ptvx[o] = vx * 0.8 + rx * 0.35; ptvy[o] = vy * 0.8 + ry * 0.35; ptl[o] = (85 + Math.random() * 40) * (0.7 + csz[c] * 0.3); }                                              // dust: carries the comet's motion, so it lags and curves
+      }
+      for (j = c * TP; j < c * TP + TP; j++) {
+        if (pta[j] >= ptl[j]) continue;
+        if (ptt[j] === 1) { ptvx[j] += ux * 0.006 * dt; ptvy[j] += uy * 0.006 * dt; }
+        ptx[j] += ptvx[j] * dt; pty[j] += ptvy[j] * dt; pta[j] += dt;
+      }
+      if (cage[c] > clife[c] || cox[c] < -250 || cox[c] > W + 250 || coy[c] < -250 || coy[c] > H + 250) spawn(c, false);
+    }
+  }
+  // comet colours: several shades of the chosen colour, nudged in lightness and hue so the bed isn't one flat tone
+  var FLC = [];
+  function flowerShades() {
+    var r = ACCENT[0] / 255, g = ACCENT[1] / 255, b = ACCENT[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, h = 0, sa = 0;
+    if (d) { sa = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
+    var light = document.documentElement.dataset.theme === 'light', lo = light ? 0.2 : 0.35, hi = light ? 0.5 : 0.82;
+    FLC = [[-0.16, -10], [-0.07, 6], [0, 0], [0.08, -6], [0.16, 10]].map(function (o) {
+      var L = Math.min(hi, Math.max(lo, l + o[0])), H2 = (h + o[1] + 360) % 360, C = (1 - Math.abs(2 * L - 1)) * sa;
+      var X = C * (1 - Math.abs((H2 / 60) % 2 - 1)), m = L - C / 2, q = Math.floor(H2 / 60), t = [[C, X, 0], [X, C, 0], [0, C, X], [0, X, C], [X, 0, C], [C, 0, X]][q];
+      return Math.round((t[0] + m) * 255) + ',' + Math.round((t[1] + m) * 255) + ',' + Math.round((t[2] + m) * 255);
+    });
+    function glow(rgb, hard) {
+      var cv = document.createElement('canvas'); cv.width = cv.height = 64; var g = cv.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(' + rgb + ',' + (hard ? 1 : 0.9) + ')'); gr.addColorStop(hard ? 0.3 : 0.28, 'rgba(' + rgb + ',' + (hard ? 0.55 : 0.32) + ')'); gr.addColorStop(hard ? 0.7 : 0.62, 'rgba(' + rgb + ',' + (hard ? 0.08 : 0.07) + ')'); gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+      g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return cv;
+    }
+    var core = FLC[4].split(',').map(Number).map(function (v) { return light ? Math.round(v * 0.45) : Math.round(v + (255 - v) * 0.8); }).join(',');
+    GL_ION = glow(FLC[light ? 3 : 4], false); GL_DUST = glow(FLC[light ? 1 : 1], false); GL_COMA = glow(FLC[2], false); GL_CORE = glow(core, true);
+  }
+  var bloomPending = true, FS = 14;
+  window.addEventListener('accentpick', function () { bloomPending = true; });
   readAccent();
   window.addEventListener('accentchange', readAccent);
   var dimNow = 1, blurNow = 0, lastBlur = -1;
@@ -179,33 +257,26 @@
     var kk = Math.min(nw * 1.5, 1), bgA = (0.55 + 0.45 * kk) * (1 + (BOOST - 1) * (1 - kk));
     var tt = time * 0.001;
 
-    // ambient constellation: only where the hero and the closing screen are, so the middle beats stay clean
+    // background comets: only where the hero and the closing screen are, so the middle beats stay clean
     var amb = Math.min(1, 0.5 + Math.max(0, 1 - cur * 1.4) * 0.5 + Math.max(0, (cur - 4.2) * 0.65));
     if (amb > 0.01) {
-      var A = 'rgba(' + LINKC[0] + ',' + LINKC[1] + ',' + LINKC[2] + ',';
-      if (!reduce) for (var m = 0; m < AM; m++) {
-        amx[m] += avx[m]; amy[m] += avy[m];
-        if (amx[m] < -20) amx[m] = W + 20; else if (amx[m] > W + 20) amx[m] = -20;
-        if (amy[m] < -20) amy[m] = H + 20; else if (amy[m] > H + 20) amy[m] = -20;
-      }
-      ctx.lineWidth = 1;
-      for (var a1 = 0; a1 < AM; a1++) {
-        for (var a2 = a1 + 1; a2 < AM; a2++) {
-          var lx = amx[a1] - amx[a2], ly = amy[a1] - amy[a2], ld = lx * lx + ly * ly;
-          if (ld < LINK * LINK) {
-            ctx.strokeStyle = A + ((1 - Math.sqrt(ld) / LINK) * 0.2 * amb * BOOST) + ')';
-            ctx.beginPath(); ctx.moveTo(amx[a1], amy[a1]); ctx.lineTo(amx[a2], amy[a2]); ctx.stroke();
-          }
+      if (!reduce) descent(time, 1);
+      var lightT = document.documentElement.dataset.theme === 'light';
+      ctx.save(); ctx.globalCompositeOperation = lightT ? 'source-over' : 'lighter';           // additive light on dark, plain ink on the light page
+      for (var a1 = 0; a1 < NC; a1++) {
+        var zc = coz[a1], dsc = 1 / (0.55 + zc * 0.75), fade = Math.min(1, cage[a1] / 40, (clife[a1] - cage[a1]) / 60), al = fade * amb * Math.min(BOOST, 1.6) * (1.15 - zc * 0.35);
+        if (fade <= 0) continue;
+        for (var pj = a1 * TP; pj < a1 * TP + TP; pj++) {
+          if (pta[pj] >= ptl[pj]) continue;
+          var tl = pta[pj] / ptl[pj], isD = ptt[pj] === 1, rr = FS * (isD ? 0.55 : 0.32) * (0.6 + tl * (isD ? 2.4 : 1.6)) * dsc * csz[a1];
+          ctx.globalAlpha = Math.min(1, Math.pow(1 - tl, 1.6) * (isD ? 0.2 : 0.3) * al * (0.5 + cprox[a1]));
+          ctx.drawImage(isD ? GL_DUST : GL_ION, ptx[pj] - rr, pty[pj] - rr, rr * 2, rr * 2);
         }
-        // the cursor pulls the nearest points into the net
-        var cx = amx[a1] - mouse.x, cy = amy[a1] - mouse.y, cd = cx * cx + cy * cy;
-        if (cd < 190 * 190 && !reduce) {
-          ctx.strokeStyle = A + ((1 - Math.sqrt(cd) / 190) * 0.34 * amb) + ')';
-          ctx.beginPath(); ctx.moveTo(amx[a1], amy[a1]); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
-        }
+        var rc = FS * 1.7 * dsc * csz[a1] * (0.8 + cprox[a1] * 0.7), rk = FS * 0.42 * dsc * Math.sqrt(csz[a1]);
+        ctx.globalAlpha = Math.min(1, 0.6 * al); ctx.drawImage(GL_COMA, cox[a1] - rc, coy[a1] - rc, rc * 2, rc * 2);
+        ctx.globalAlpha = Math.min(1, 0.95 * al); ctx.drawImage(GL_CORE, cox[a1] - rk, coy[a1] - rk, rk * 2, rk * 2);
       }
-      ctx.fillStyle = INK_S + Math.min(0.34 * amb * BOOST, 0.85) + ')';
-      ctx.beginPath(); for (var a3 = 0; a3 < AM; a3++) { ctx.moveTo(amx[a3] + (mobile ? 1.1 : 1.7), amy[a3]); ctx.arc(amx[a3], amy[a3], mobile ? 1.1 : 1.7, 0, 6.2832); } ctx.fill();
+      ctx.globalAlpha = 1; ctx.restore();
     }
     var ex = fx[fa0], ey = fy[fa0], ea = fa[fa0], gx = fx[fb0], gy = fy[fb0], ga = fa[fb0];
     var drift = (fa0 === 1 || fb0 === 1) ? 5 : 1.4;
@@ -312,6 +383,7 @@
     root.dataset.gate = 'done'; setInert(false);
     gate.style.removeProperty('--pick'); say(null);
     window.dispatchEvent(new Event('accentchange'));
+    window.dispatchEvent(new Event('accentpick'));
     window.__gateDone();
   }
   gate.querySelectorAll('[data-c]').forEach(function (b) {

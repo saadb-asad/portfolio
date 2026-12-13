@@ -148,7 +148,12 @@
     .hero-sub { max-width: 22ch; font-size: 1.2rem; }
     .cta-row { margin-top: 20px; }
     /* story screens: the visual owns the top half, the copy sits at the bottom */
-    .beat, .how { min-height: 100dvh; justify-content: flex-end; padding-top: 0; padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+    .beat, .how { height: 100svh; min-height: 0; justify-content: flex-end; padding-top: 0; padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+    .hero, .contact { min-height: 100svh; }
+    /* every screen locks to the viewport as you scroll; svh (not dvh) so the browser bar can't resize them mid-scroll */
+    html { scroll-snap-type: y proximity; }
+    .hero, .beat, .how, .work, .contact { scroll-snap-align: start; }
+    footer { scroll-snap-align: end; }
     h2 { font-size: clamp(2.1rem, 9.5vw, 2.8rem); max-width: 12ch; }
     .lede { font-size: 1rem; }
     .tests { margin-top: 24px; gap: 16px; }
