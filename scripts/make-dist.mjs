@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'dist');
-const FILES = ['index.html', 'main.css', 'robots.txt', 'sitemap.xml'];
+const FILES = ['index.html', 'main.css', 'robots.txt', 'sitemap.xml', '_headers'];
 const DIRS = ['assets', 'blog'];
 
 fs.rmSync(OUT, { recursive: true, force: true });

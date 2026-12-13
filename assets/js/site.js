@@ -4,9 +4,9 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var canvas = document.getElementById('field');
   var ctx = canvas.getContext('2d');
-  var N = window.innerWidth < 768 ? 4500 : 7000;
+  var N = window.innerWidth < 768 ? 3600 : 7000;
   // background: comets (3D position, perspective-scaled) falling past invisible suns; see descent() and the draw block
-  var NC = window.innerWidth < 768 ? 4 : 7, TP = window.innerWidth < 768 ? 70 : 120;
+  var NC = window.innerWidth < 768 ? 3 : 7, TP = window.innerWidth < 768 ? 50 : 120;
   var cox = new Float32Array(NC), coy = new Float32Array(NC), coz = new Float32Array(NC), covx = new Float32Array(NC), covy = new Float32Array(NC), covz = new Float32Array(NC), cage = new Float32Array(NC), clife = new Float32Array(NC), cprox = new Float32Array(NC), csz = new Float32Array(NC), cux = new Float32Array(NC), cuy = new Float32Array(NC), chead = new Int32Array(NC);
   var ptx = new Float32Array(NC * TP), pty = new Float32Array(NC * TP), ptvx = new Float32Array(NC * TP), ptvy = new Float32Array(NC * TP), pta = new Float32Array(NC * TP), ptl = new Float32Array(NC * TP), ptt = new Uint8Array(NC * TP);
   var GL_ION, GL_DUST, GL_COMA, GL_CORE;
@@ -54,8 +54,8 @@
   }
 
   function build() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth; H = window.innerHeight; mobile = W < 768;
+    dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2);          // phones: fewer pixels to fill every frame
     FS = Math.min(24, Math.max(11, Math.sqrt(W * H) / 56));      // comet size follows the screen
     canvas.width = W * dpr; canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -236,7 +236,7 @@
   window.addEventListener('accentpick', function () { bloomPending = true; });
   readAccent();
   window.addEventListener('accentchange', readAccent);
-  var dimNow = 1, blurNow = 0, lastBlur = -1;
+  var dimNow = 1, blurNow = 0, lastBlur = -1, SINT = new Float32Array(64), COST = new Float32Array(64);
 
   function frame(time) {
     var p = reduce ? { f: 0, dim: 1 } : progress();
@@ -245,7 +245,11 @@
     dimNow += (1 - (1 - p.dim) / BOOST - dimNow) * 0.08;
     blurNow += ((1 - p.dim) / 0.6 - blurNow) * 0.08;
     var bpx = Math.round(blurNow * 90) / 10;
-    if (bpx !== lastBlur) { lastBlur = bpx; canvas.style.filter = bpx > 0.1 ? 'blur(' + bpx + 'px)' : 'none'; }
+    if (bpx !== lastBlur) {
+      lastBlur = bpx;
+      if (mobile) canvas.style.opacity = (1 - Math.min(blurNow, 1) * 0.55).toFixed(2);
+      else canvas.style.filter = bpx > 0.1 ? 'blur(' + bpx + 'px)' : 'none';
+    }
 
     var fa0 = Math.floor(cur + 1e-4), fb0 = Math.min(fa0 + 1, K - 1), t = cur - fa0;
     if (fa0 >= K - 1) { fa0 = K - 1; fb0 = K - 1; t = 0; }
@@ -280,17 +284,25 @@
     }
     var ex = fx[fa0], ey = fy[fa0], ea = fa[fa0], gx = fx[fb0], gy = fy[fb0], ga = fa[fb0];
     var drift = (fa0 === 1 || fb0 === 1) ? 5 : 1.4;
+    var k64;
+    for (k64 = 0; k64 < 64; k64++) { SINT[k64] = Math.sin(tt * 0.8 + k64); COST[k64] = Math.cos(tt * 0.7 + k64 * 1.3); }     // shared drift phases: 128 trig calls a frame instead of thousands
+    var mouseOn = mouse.x > -999 && !reduce, skipHidden = mobile && kk < 0.02 && !reduce;
 
     for (var i = 0; i < N; i++) {
       var ti = Math.min(Math.max(T * (1 + sx) - sx * delay[i], 0), 1);
       ti = ti * ti * (3 - 2 * ti);
       var bg = (i & 3) === 3, dr = (bg ? 7 : drift) * (1 - kk * 0.72);
-      var tx = ex[i] + (gx[i] - ex[i]) * ti + Math.sin(tt * 0.8 + i) * dr;
-      var ty = ey[i] + (gy[i] - ey[i]) * ti + Math.cos(tt * 0.7 + i * 1.3) * dr;
+      if (skipHidden && (i % 9) < 4) {                // invisible on phones until the name forms: park them on target, no drawing
+        px[i] = ex[i] + (gx[i] - ex[i]) * ti; py[i] = ey[i] + (gy[i] - ey[i]) * ti; acc[i] = ea[i] + (ga[i] - ea[i]) * ti; continue;
+      }
+      var tx = ex[i] + (gx[i] - ex[i]) * ti + SINT[i & 63] * dr;
+      var ty = ey[i] + (gy[i] - ey[i]) * ti + COST[i & 63] * dr;
       var ta = ea[i] + (ga[i] - ea[i]) * ti;
 
-      var dx = tx - mouse.x, dy = ty - mouse.y, d2 = dx * dx + dy * dy;
-      if (d2 < 9000 && !reduce) { var d = Math.sqrt(d2) + 0.01, push = (1 - d / 95) * 30; tx += dx / d * push; ty += dy / d * push; }
+      if (mouseOn) {
+        var dx = tx - mouse.x, dy = ty - mouse.y, d2 = dx * dx + dy * dy;
+        if (d2 < 9000) { var d = Math.sqrt(d2) + 0.01, push = (1 - d / 95) * 30; tx += dx / d * push; ty += dy / d * push; }
+      }
 
       px[i] += (tx - px[i]) * (reduce ? 1 : 0.12);
       py[i] += (ty - py[i]) * (reduce ? 1 : 0.12);
@@ -324,16 +336,20 @@
     window.addEventListener('pointermove', function (e) { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
     ['pointerleave', 'pointerup', 'pointercancel'].forEach(function (ev) { window.addEventListener(ev, function () { mouse.x = mouse.y = -9999; }); });
     var rt;
-    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { build(); ScrollTrigger.refresh(); }, 150); });
+    var lastW = W;
+    window.addEventListener('resize', function () {
+      if (window.innerWidth === lastW && (mobile || window.matchMedia('(hover: none)').matches)) return;       // address bar showing/hiding: nothing to rebuild
+      clearTimeout(rt); rt = setTimeout(function () { lastW = window.innerWidth; build(); ScrollTrigger.refresh(); }, 150);
+    });
 
     // copy enters as each section arrives; staggered so the headline lands first
     document.querySelectorAll('main .s').forEach(function (s) {
       var items = s.querySelectorAll('.reveal');
       if (!items.length || reduce || s.classList.contains('hero')) return;
-      gsap.from(items, { y: 34, opacity: 0, filter: 'blur(10px)', duration: 1.2, ease: 'expo.out', stagger: 0.09, clearProps: 'transform,opacity,filter',
-        scrollTrigger: { trigger: s, start: 'top 62%', once: true } });
+      gsap.from(items, Object.assign({ y: 34, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: 0.09, clearProps: 'transform,opacity,filter',
+        scrollTrigger: { trigger: s, start: 'top 62%', once: true } }, mobile ? {} : { filter: 'blur(10px)' }));
     });
-    if (!reduce) gsap.from('.hero .reveal', { y: 26, opacity: 0, filter: 'blur(8px)', duration: 1.1, ease: 'expo.out', stagger: 0.1, delay: 1.4, clearProps: 'transform,opacity,filter' });
+    if (!reduce) gsap.from('.hero .reveal', Object.assign({ y: 26, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.1, delay: 1.4, clearProps: 'transform,opacity,filter' }, mobile ? {} : { filter: 'blur(8px)' }));
   }
 
   // wait for fonts so the name is sampled in Geist, not the fallback

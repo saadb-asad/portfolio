@@ -1,0 +1,15 @@
+# Cloudflare Pages response headers.
+# Fonts and vendored libraries never change under the same name, so browsers keep them for a year.
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
+# Our own CSS and JS can change, so keep them for an hour and revalidate quietly in the background.
+/main.css
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/assets/js/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/assets/*.png
+  Cache-Control: public, max-age=86400
+/assets/*.svg
+  Cache-Control: public, max-age=86400
