@@ -110,9 +110,14 @@
     // lattice: order from chaos
     (function () {
       var X = new Float32Array(N), Y = new Float32Array(N), A = new Float32Array(N);
-      var cols = Math.ceil(Math.sqrt(N * 1.35)), rows = Math.ceil(N / cols), sw = R * 2.1, sh = R * 1.55;
+      // on phones 4 of every 9 dots stay hidden outside the name (see the draw loop), so the grid is laid out over the
+      // visible ones only; otherwise the hidden ones punch diagonal stripes of gaps through it. Hidden dots share a visible one's spot.
+      var shown = function (i) { return !mobile || (i % 9) >= 4; }, M = 0;
+      for (var q = 0; q < N; q++) if (shown(q)) M++;
+      var cols = Math.ceil(Math.sqrt(M * 1.35)), rows = Math.ceil(M / cols), sw = R * 2.1, sh = R * 1.55, j = 0;
       for (var i = 0; i < N; i++) {
-        var cx = i % cols, cy2 = Math.floor(i / cols);
+        var slot = Math.min(j, M - 1), cx = slot % cols, cy2 = Math.floor(slot / cols);
+        if (shown(i)) j++;
         X[i] = ax - sw / 2 + (cx / (cols - 1)) * sw; Y[i] = ay - sh / 2 + (cy2 / (rows - 1)) * sh;
         A[i] = ((cx + cy2) % 10 < 2) ? 1 : 0;
       }
@@ -274,7 +279,7 @@
       ctx.restore();
     }
     var ex = fx[fa0], ey = fy[fa0], ea = fa[fa0], gx = fx[fb0], gy = fy[fb0], ga = fa[fb0];
-    var drift = (fa0 === 1 || fb0 === 1) ? 5 : 1.4;
+    var latt = fa0 === 3 || fb0 === 3, drift = (fa0 === 1 || fb0 === 1) ? 5 : latt ? 0.45 : 1.4;     // the lattice barely moves, so its rows read as a grid
     var k64;
     for (k64 = 0; k64 < 64; k64++) { SINT[k64] = Math.sin(tt * 0.8 + k64); COST[k64] = Math.cos(tt * 0.7 + k64 * 1.3); }     // shared drift phases: 128 trig calls a frame instead of thousands
     var mouseOn = mouse.x > -999 && !reduce, skipHidden = mobile && kk < 0.02 && !reduce;
@@ -287,7 +292,7 @@
     for (var i = 0; i < N; i++) {
       var ti = Math.min(Math.max(T * (1 + sx) - sx * delay[i], 0), 1);
       ti = ti * ti * (3 - 2 * ti);
-      var bg = (i & 3) === 3, dr = (bg ? 7 : drift) * (1 - kk * 0.72);
+      var bg = (i & 3) === 3, dr = (bg && !latt ? 7 : drift) * (1 - kk * 0.72);      // background dots wobble less on the lattice so the grid stays crisp
       if (skipHidden && (i % 9) < 4) {                // invisible on phones until the name forms: park them on target, no drawing
         px[i] = ex[i] + (gx[i] - ex[i]) * ti; py[i] = ey[i] + (gy[i] - ey[i]) * ti; acc[i] = ea[i] + (ga[i] - ea[i]) * ti; continue;
       }
