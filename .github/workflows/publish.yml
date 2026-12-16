@@ -1,0 +1,36 @@
+# Releases scheduled blog posts: every Wednesday and Saturday at 10 PM PKT (17:00 UTC, Pakistan has
+# no daylight saving) it rebuilds the blog, which picks up posts dated that day, and deploys the
+# site to Cloudflare Pages. It can also be run by hand from the Actions tab.
+#
+# Needs, in the repository settings:
+#   secret   CLOUDFLARE_API_TOKEN     an API token with the "Cloudflare Pages: Edit" permission
+#   secret   CLOUDFLARE_ACCOUNT_ID    the Cloudflare account ID
+#   variable CLOUDFLARE_PAGES_PROJECT the Pages project name
+name: Publish blog
+
+on:
+  schedule:
+    - cron: '0 17 * * 3,6'
+  workflow_dispatch:
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:blog
+      - run: npm run dist
+      - run: npx --yes wrangler@3.114.0 pages deploy dist --project-name "$PROJECT" --branch main --commit-dirty=true
+        env:
+          PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

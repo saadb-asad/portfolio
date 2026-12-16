@@ -19,6 +19,10 @@
 //   tags:         optional list
 //   updated:      optional YYYY-MM-DD
 //   draft:        optional, true keeps the post out of the build
+//
+// Posts are released at 10 PM Pakistan time on their date: a build run before then leaves a
+// future-dated post out. New posts go out every Wednesday and Saturday, and
+// .github/workflows/publish.yml rebuilds and deploys the site at that time.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,6 +36,7 @@ const POSTS_DIR = path.join(ROOT, 'content', 'posts');
 const OUT = path.join(ROOT, 'blog');
 const TYPES = { ml: 'ML write-up', 'build-log': 'Build log', note: 'Short note', essay: 'Essay' };
 const OG_IMAGE = `${SITE}/assets/og.png`;
+const releaseTime = (date) => new Date(`${date}T22:00:00+05:00`); // 10 PM PKT
 
 marked.use({ gfm: true });
 
@@ -53,6 +58,7 @@ function loadPosts() {
     }
     const date = data.date instanceof Date ? data.date.toISOString().slice(0, 10) : String(data.date);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`${file}: date must look like 2026-03-14`);
+    if (releaseTime(date) > Date.now()) { console.log(`scheduled, not built yet: ${file} (out ${date} at 10 PM PKT)`); continue; }
     if (!TYPES[data.type]) throw new Error(`${file}: type must be one of ${Object.keys(TYPES).join(', ')}`);
     const slug = file.replace(/\.md$/, '').replace(/^\d{4}-\d{2}-\d{2}-/, '');
     if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) throw new Error(`${file}: the URL slug "${slug}" may only use lowercase letters, numbers and hyphens`);
@@ -143,7 +149,7 @@ ${posts.map((p) => `  <li class="post-item"><a href="/blog/${p.slug}/">
       blogPost: posts.map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: `${SITE}/blog/${p.slug}/`, datePublished: p.date })) }),
   }) + header('blog') + `<main class="blog-main" id="top">
   <h1 class="blog-title">Blog</h1>
-  <p class="blog-intro">ML write-ups, build logs, short notes and the occasional essay.</p>
+  <p class="blog-intro">ML write-ups, build logs, short notes and the occasional essay. New posts every Wednesday and Saturday at 10 PM PKT. <a href="/blog/feed.xml">Follow the RSS feed</a>.</p>
   ${list}
 </main>
 ` + footer;
@@ -176,7 +182,7 @@ function feedXml(posts) {
       <title>${esc(p.title)}</title>
       <link>${SITE}/blog/${p.slug}/</link>
       <guid isPermaLink="true">${SITE}/blog/${p.slug}/</guid>
-      <pubDate>${new Date(p.date + 'T00:00:00Z').toUTCString()}</pubDate>
+      <pubDate>${releaseTime(p.date).toUTCString()}</pubDate>
       <description>${esc(p.description)}</description>
 ${p.tags.map((t) => `      <category>${esc(t)}</category>`).join('\n')}
     </item>`).join('\n');
