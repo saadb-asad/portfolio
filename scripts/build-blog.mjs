@@ -100,7 +100,7 @@ function loadPosts() {
 }
 
 // ---------- shared page pieces ----------
-function head({ title, description, urlPath, ogType = 'website', jsonLd = '' }) {
+function head({ title, description, urlPath, ogType = 'website', jsonLd = '', index = true }) {
   const url = SITE + urlPath;
   return `<!DOCTYPE html>
 <html lang="en" data-theme="light">
@@ -110,7 +110,7 @@ function head({ title, description, urlPath, ogType = 'website', jsonLd = '' }) 
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}" />
 <meta name="author" content="Saad Bin Asad" />
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+<meta name="robots" content="${index ? 'index' : 'noindex'}, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
 <link rel="canonical" href="${url}" />
 <meta name="theme-color" content="#e9eae7" />
 <link rel="alternate" type="application/rss+xml" title="Saad Bin Asad: blog" href="${SITE}/blog/feed.xml" />
@@ -181,7 +181,7 @@ ${posts.map((p) => `  <li class="post-item"><a href="/blog/${p.slug}/">
   const desc = sec ? `${sec.name}: ${sec.blurb}` : BLOG_DESC;
   const posting = (p) => ({ '@type': 'BlogPosting', headline: p.title, url: `${SITE}/blog/${p.slug}/`, datePublished: p.date });
   return head({
-    title: sec ? `${sec.name} | Saad Bin Asad` : 'Blog | Saad Bin Asad', description: desc, urlPath,
+    title: sec ? `${sec.name} | Saad Bin Asad` : 'Blog | Saad Bin Asad', description: desc, urlPath, index: posts.length > 0,   // an empty section stays out of search until it has a post
     jsonLd: ld(sec
       ? { '@context': 'https://schema.org', '@type': 'CollectionPage', url: SITE + urlPath, name: sec.name, description: sec.blurb, inLanguage: 'en', isPartOf: { '@type': 'Blog', '@id': `${SITE}/blog/#blog` }, hasPart: posts.map(posting) }
       : { '@context': 'https://schema.org', '@type': 'Blog', '@id': `${SITE}/blog/#blog`, url: `${SITE}/blog/`, name: 'Saad Bin Asad: blog', description: desc, inLanguage: 'en', author: PERSON, blogPost: posts.map(posting) }),
@@ -265,7 +265,7 @@ ${[
       <image:title>Saad Bin Asad, ML engineer</image:title>
     </image:image>`),
     url(`${SITE}/blog/`, blogDate, 'weekly', '0.8'),
-    ...Object.keys(SECTIONS).map((k) => url(`${SITE}/blog/${k}/`, posts.find((p) => p.section === k)?.date || blogDate, 'weekly', '0.6')),
+    ...Object.keys(SECTIONS).filter((k) => posts.some((p) => p.section === k)).map((k) => url(`${SITE}/blog/${k}/`, posts.find((p) => p.section === k).date, 'weekly', '0.6')),   // empty sections are left out
     ...posts.map((p) => url(`${SITE}/blog/${p.slug}/`, p.updated, 'monthly', '0.7')),
   ].join('\n')}
 </urlset>
