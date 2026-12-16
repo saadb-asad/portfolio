@@ -33,13 +33,14 @@
   .theme-toggle:active { opacity: .6; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { background: var(--bg); color-scheme: dark; }
-  body { background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  body { color: var(--ink); font-family: var(--sans); line-height: 1.5; -webkit-font-smoothing: antialiased; }
   a { color: inherit; text-decoration: none; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   #field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 
-  /* layers: canvas 0, main 10, nav 20, grain 30 */
+  /* layers: dither -1, canvas 0, main 10, nav 20. html paints the page colour, and body stays transparent so the dither shows */
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--dither, none) left bottom / 16px 100% repeat-x; image-rendering: pixelated; }
   .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: baseline; justify-content: space-between; padding: 22px var(--pad) 40px; white-space: nowrap; }
   /* monogram: same Geist as the headlines, heavy and tightly tracked, the accent full stop echoes the name in the hero */
   .nav-brand { font-weight: 700; letter-spacing: -0.07em; font-size: 1.55rem; line-height: 1; }
@@ -129,13 +130,13 @@
   .foot-row { display: contents; }
   .menu-btn, .menu { display: none; }
 
-  /* desktop: the story screens lock to the viewport as you scroll, like on phones */
+  /* desktop: the story screens lock to the viewport as you scroll, like on phones (home page only: the blog scrolls normally) */
   @media (min-width: 768px) {
-    html { scroll-snap-type: y mandatory; }
+    html.home { scroll-snap-type: y mandatory; }
     .beat { min-height: 100dvh; }
     .hero, .beat, .how, .contact { scroll-snap-align: start; scroll-snap-stop: always; }
     .work { scroll-snap-align: start; }      /* taller than the screen, so it scrolls freely inside and only snaps at its edges */
-    footer { scroll-snap-align: end; }
+    .home footer { scroll-snap-align: end; }
   }
 
   @media (max-width: 767px) {
@@ -161,10 +162,10 @@
     .beat, .how { height: 100svh; min-height: 0; justify-content: flex-end; padding-top: 0; padding-bottom: calc(var(--u) * 9 + env(safe-area-inset-bottom)); }
     .hero, .contact { min-height: 100svh; }
     /* every screen locks to the viewport as you scroll; svh (not dvh) so the browser bar can't resize them mid-scroll */
-    html { scroll-snap-type: y mandatory; overscroll-behavior-y: none; }
+    html.home { scroll-snap-type: y mandatory; overscroll-behavior-y: none; }
     .hero, .beat, .how, .contact { scroll-snap-align: start; scroll-snap-stop: always; }   /* one flick = one screen, never skipping past one */
     .work { scroll-snap-align: start; }      /* taller than the screen, so it still scrolls freely inside; it only snaps at its edges */
-    footer { scroll-snap-align: end; scroll-snap-stop: always; }   /* snapped by its bottom edge: see the footer rule below */
+    .home footer { scroll-snap-align: end; scroll-snap-stop: always; }   /* snapped by its bottom edge: see the footer rule below */
     h2 { font-size: max(27px, calc(var(--u) * 9.6)); max-width: 12ch; }
     .lede { font-size: max(14px, calc(var(--u) * 4.1)); margin-top: calc(var(--u) * 4.5); }
     .tests, .beat .tests { margin-top: calc(var(--u) * 5); gap: calc(var(--u) * 3.6); }
@@ -187,7 +188,7 @@
     .contact { padding-bottom: calc(clamp(32px, 7vh, 72px) + env(safe-area-inset-bottom)); }
     /* the footer is a screen of its own, as tall as the screen with the browser bars hidden (lvh); snapping its bottom edge
        means it fills the view whether or not the bars are showing, so the contact screen never peeks in at the top */
-    footer { min-height: 100lvh; flex-direction: column; justify-content: flex-end; align-items: stretch; flex-wrap: nowrap; gap: calc(var(--u) * 5); padding: 0 var(--pad) calc(var(--u) * 9 + env(safe-area-inset-bottom)); background: transparent; }
+    .home footer { min-height: 100lvh; flex-direction: column; justify-content: flex-end; align-items: stretch; flex-wrap: nowrap; gap: calc(var(--u) * 5); padding: 0 var(--pad) calc(var(--u) * 9 + env(safe-area-inset-bottom)); background: transparent; }
     .foot-tag { display: block; font-size: max(30px, calc(var(--u) * 11)); font-weight: 600; letter-spacing: -0.05em; line-height: 1; color: var(--head); }
     .foot-row { display: flex; justify-content: flex-start; gap: 20px; font-size: max(13px, calc(var(--u) * 3.6)); }
   }
