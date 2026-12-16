@@ -161,9 +161,8 @@
     return { f: a + (b - a) * h, dim: da + (db - da) * h };
   }
 
-  function sprite(rgb) { var c = document.createElement('canvas'); c.width = c.height = 32; var g = c.getContext('2d'); g.fillStyle = 'rgb(' + rgb.join(',') + ')'; g.beginPath(); g.arc(16, 16, 15.5, 0, 6.2832); g.fill(); return c; }
-  var SPR_A, SPR_I, ACCENT = [239, 138, 63], INK_S = 'rgba(233,237,238,', BOOST = 1, LINKC = [239, 138, 63];
-  function readAccent() { var cs = getComputedStyle(document.documentElement), v = cs.getPropertyValue('--dot-accent-rgb').split(',').map(Number), k = cs.getPropertyValue('--dot-ink-rgb').split(',').map(Number); if (v.length === 3 && !v.some(isNaN)) ACCENT = v; if (k.length === 3 && !k.some(isNaN)) INK_S = 'rgba(' + k.join(',') + ','; var lk = cs.getPropertyValue('--link-rgb').split(',').map(Number); if (lk.length === 3 && !lk.some(isNaN)) LINKC = lk; var bo = parseFloat(cs.getPropertyValue('--dot-boost')); if (bo > 0) BOOST = bo; SPR_A = sprite(ACCENT); SPR_I = sprite(k.length === 3 && !k.some(isNaN) ? k : [233, 237, 238]); flowerShades(); }
+  var DOT_A, DOT_I, ACCENT = [239, 138, 63], INK_S = 'rgba(233,237,238,', BOOST = 1, LINKC = [239, 138, 63];
+  function readAccent() { var cs = getComputedStyle(document.documentElement), v = cs.getPropertyValue('--dot-accent-rgb').split(',').map(Number), k = cs.getPropertyValue('--dot-ink-rgb').split(',').map(Number); if (v.length === 3 && !v.some(isNaN)) ACCENT = v; if (k.length === 3 && !k.some(isNaN)) INK_S = 'rgba(' + k.join(',') + ','; var lk = cs.getPropertyValue('--link-rgb').split(',').map(Number); if (lk.length === 3 && !lk.some(isNaN)) LINKC = lk; var bo = parseFloat(cs.getPropertyValue('--dot-boost')); if (bo > 0) BOOST = bo; DOT_A = 'rgb(' + ACCENT.join(',') + ')'; DOT_I = 'rgb(' + (k.length === 3 && !k.some(isNaN) ? k : [233, 237, 238]).join(',') + ')'; flowerShades(); }
   // launch one falling star somewhere in the upper sky, heading away from the radiant; in the colour-pick shower they come in quick succession
   function spawn(c, burst) {
     var x = (Math.random() * 1.15 - 0.1) * W, y = (Math.random() * 0.5 - 0.08) * H, dx = x - W * 1.15, dy = y + H * 0.4, d = Math.hypot(dx, dy) || 1;
@@ -205,6 +204,7 @@
   window.addEventListener('accentpick', function () { bloomPending = true; });
   readAccent();
   window.addEventListener('accentchange', readAccent);
+  var AQ = 16, BATCH = new Array(4 * AQ);      // alpha steps per batch, and the batches (accent/ink x two sizes x AQ)
   var dimNow = 1, blurNow = 0, lastBlur = -1, SINT = new Float32Array(64), COST = new Float32Array(64);
 
   function frame(time) {
@@ -257,6 +257,8 @@
     var k64;
     for (k64 = 0; k64 < 64; k64++) { SINT[k64] = Math.sin(tt * 0.8 + k64); COST[k64] = Math.cos(tt * 0.7 + k64 * 1.3); }     // shared drift phases: 128 trig calls a frame instead of thousands
     var mouseOn = mouse.x > -999 && !reduce, skipHidden = mobile && kk < 0.02 && !reduce;
+    // dots are batched: one path per colour, size and alpha step, filled once each, instead of one draw call per dot
+    for (var bq = 0; bq < BATCH.length; bq++) BATCH[bq] = null;
 
     for (var i = 0; i < N; i++) {
       var ti = Math.min(Math.max(T * (1 + sx) - sx * delay[i], 0), 1);
@@ -283,8 +285,13 @@
       var al = hot ? (0.55 + a * 0.4) * dimNow : 0.62 * dimNow * (bg ? bgA : 1 + (BOOST - 1) * 0.3);
       if (mobile && (i % 9) < 4) al *= kk;
       if (al < 0.02) continue;
-      ctx.globalAlpha = al;
-      ctx.drawImage(hot ? SPR_A : SPR_I, px[i] - ps / 2, py[i] - ps / 2, ps, ps);
+      var key = (hot ? 2 * AQ : 0) + (ps === sz ? 0 : AQ) + Math.min(AQ - 1, (al * AQ) | 0), path = BATCH[key] || (BATCH[key] = new Path2D()), rad = ps / 2;
+      path.moveTo(px[i] + rad, py[i]); path.arc(px[i], py[i], rad, 0, 6.2832);
+    }
+    for (bq = 0; bq < BATCH.length; bq++) {
+      if (!BATCH[bq]) continue;
+      ctx.globalAlpha = Math.min(1, ((bq % AQ) + 0.5) / AQ); ctx.fillStyle = bq >= 2 * AQ ? DOT_A : DOT_I;
+      ctx.fill(BATCH[bq]);
     }
     ctx.globalAlpha = 1;
 
