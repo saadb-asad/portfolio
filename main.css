@@ -24,7 +24,7 @@
     --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   /* light: cool off-white, ink near-black, and a deeper orange so small text keeps AA contrast */
-  :root[data-theme="light"] { color-scheme: light; --bg: #f3f4f2; --ink: #161918; --head: #161918; --muted: #4a504e; --accent: #b54a12; --accent-rgb: 181, 74, 18; --dot-accent-rgb: 190, 72, 8; --link-rgb: 22, 25, 24; --dot-ink-rgb: 74, 80, 78; --accent-hover: #9a3e0e; --bg-rgb: 243, 244, 242; --dot-boost: 2.2; --ink-rgb: 22, 25, 24; --on-accent: #ffffff; }
+  :root[data-theme="light"] { color-scheme: light; --bg: #e9eae7; --ink: #161918; --head: #161918; --muted: #4a504e; --accent: #b54a12; --accent-rgb: 181, 74, 18; --dot-accent-rgb: 190, 72, 8; --link-rgb: 22, 25, 24; --dot-ink-rgb: 74, 80, 78; --accent-hover: #9a3e0e; --bg-rgb: 233, 234, 231; --dot-boost: 2.2; --ink-rgb: 22, 25, 24; --on-accent: #ffffff; }
   html, body { transition: background-color .4s, color .4s; }
   /* light theme: dark text and dots on an off-white page; headings take their own token */
   h2, .tile h3 { color: var(--head); }

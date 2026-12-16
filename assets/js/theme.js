@@ -13,7 +13,7 @@ try { document.documentElement.dataset.theme = localStorage.getItem("theme") ===
   function shade(c, dl) { var o = toHsl(c); return fromHsl(o[0], o[1], Math.min(1, Math.max(0, o[2] + dl))); }
   function hex(c) { return '#' + c.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join(''); }
   function rgbs(c) { return c.join(', '); }
-  var DB = [11, 13, 14], LB = [243, 244, 242], WH = [255, 255, 255];
+  var DB = [11, 13, 14], LB = [233, 234, 231], WH = [255, 255, 255];
   window.applyAccent = function (h) {
     var st = document.getElementById('accent-style');
     if (!h || h.toLowerCase() === DEFAULT) { if (st) st.textContent = ''; return; }

@@ -44,7 +44,7 @@ const SECTIONS = {
   lab: { name: 'Lab Notes', blurb: 'Notes from research in progress. The topics stay private until the work is out.' },
 };
 const OG_IMAGE = `${SITE}/assets/og.png`;
-const ASSET_V = '20261216d';   // bump when main.css, blog.css or theme.js change, so cached copies are refetched
+const ASSET_V = '20261217d';   // bump when main.css, blog.css or theme.js change, so cached copies are refetched
 const releaseTime = (date) => new Date(`${date}T22:00:00+05:00`); // 10 PM PKT
 
 marked.use({ gfm: true });
@@ -112,7 +112,7 @@ function head({ title, description, urlPath, ogType = 'website', jsonLd = '' }) 
 <meta name="author" content="Saad Bin Asad" />
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
 <link rel="canonical" href="${url}" />
-<meta name="theme-color" content="#f3f4f2" />
+<meta name="theme-color" content="#e9eae7" />
 <link rel="alternate" type="application/rss+xml" title="Saad Bin Asad: blog" href="${SITE}/blog/feed.xml" />
 <meta property="og:type" content="${ogType}" />
 <meta property="og:site_name" content="Saad Bin Asad" />
