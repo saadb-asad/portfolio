@@ -38,6 +38,9 @@ body { min-height: 100dvh; display: flex; flex-direction: column; }
 .prose h3 { margin-top: 1.9em; font-size: 1.28rem; font-weight: 600; letter-spacing: -0.025em; line-height: 1.25; color: var(--head); }
 .prose a { color: var(--ink); border-bottom: 1px solid var(--accent); }
 .prose a:hover { color: var(--accent); }
+.prose sup.cite { font-family: var(--mono); font-size: .68em; line-height: 0; margin-left: 1px; }
+.prose sup.cite a { border-bottom: 0; color: var(--accent); }
+.prose sup.cite a:hover { color: var(--ink); }
 .prose ul, .prose ol { padding-left: 1.4em; }
 .prose li + li { margin-top: .4em; }
 .prose blockquote { padding-left: 18px; border-left: 2px solid var(--accent); color: var(--muted); }

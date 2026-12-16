@@ -18,7 +18,8 @@
 //   description:  required, one or two sentences (used as the lede, the search snippet and the RSS summary)
 //   section:      required, one of: dispatch, build-log, notebook, lab (see SECTIONS below)
 //   tags:         optional list
-//   sources:      required for dispatch posts, a list of { title, url } the post is based on
+//   sources:      required for dispatch posts, a list of { title, url } the post is based on.
+//                 Cite one in the text with [^n] (n counts from 1), which becomes a link to that source.
 //   updated:      optional YYYY-MM-DD
 //   draft:        optional, true keeps the post out of the build
 //
@@ -52,6 +53,16 @@ const fmtDate = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { 
 const slugify = (t) => t.toLowerCase().replace(/<[^>]*>/g, '').replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const readingMinutes = (md) => Math.max(1, Math.round(md.split(/\s+/).filter(Boolean).length / 220));
 
+// [^n] in the text links to the post's nth source. Code blocks are left alone.
+function citeSources(html, sources, file) {
+  return html.split(/(<pre[\s\S]*?<\/pre>|<code>[\s\S]*?<\/code>)/).map((part, i) => i % 2 ? part : part.replace(/\[\^(\d+)\]/g, (_, n) => {
+    const s = sources[n - 1];
+    if (!s) throw new Error(`${file}: [^${n}] cites a source that isn't in the sources list`);
+    // the word joiner keeps the number on the same line as the word before it
+    return `&#8288;<sup class="cite"><a href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.title)}" aria-label="Source ${n}: ${esc(s.title)}">[${n}]</a></sup>`;
+  })).join('');
+}
+
 // ---------- read posts ----------
 function loadPosts() {
   if (!fs.existsSync(POSTS_DIR)) return [];
@@ -75,6 +86,7 @@ function loadPosts() {
     const updated = data.updated ? (data.updated instanceof Date ? data.updated.toISOString().slice(0, 10) : String(data.updated)) : date;
     let html = marked.parse(content);
     html = html.replace(/<h([23])>(.*?)<\/h\1>/g, (_, l, t) => `<h${l} id="${slugify(t)}">${t}</h${l}>`);
+    html = citeSources(html, sources, file);
     posts.push({ slug, title: String(data.title), date, updated, description: String(data.description), section: data.section, sources, tags: (data.tags || []).map(String), html, minutes: readingMinutes(content) });
   }
   const slugs = new Set();
@@ -200,7 +212,7 @@ ${p.html}
     <section class="sources" aria-labelledby="sources">
       <h2 id="sources">Sources</h2>
       <ol>
-${p.sources.map((s) => `        <li><a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a></li>`).join('\n')}
+${p.sources.map((s, i) => `        <li id="source-${i + 1}"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join('\n')}
       </ol>
     </section>` : ''}
     <div class="post-foot"><a href="/blog/${p.section}/">More from ${esc(SECTIONS[p.section].name)}</a>${p.tags.length ? `<span class="post-tags">${p.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</span>` : ''}</div>
