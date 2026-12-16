@@ -1,4 +1,4 @@
-/* Background dither, shared by the home page and the blog: an ordered (Bayer 8x8) dither of a glow rising from the bottom of
+/* Background dither for the home page (the blog pages leave it out): an ordered (Bayer 8x8) dither of a glow rising from the bottom of
    the screen, in the accent colour. It only changes with height, so it is drawn once into an 8px-wide strip that repeats across
    the page (body::before in main.css) and costs nothing while scrolling. Redrawn when the theme, the accent or the height changes. */
 (function () {

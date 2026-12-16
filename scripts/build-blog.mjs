@@ -152,7 +152,6 @@ const footer = `<footer>
   <div class="foot-row"><span>&copy; ${new Date().getFullYear()} Saad Bin Asad</span><a href="/">Home</a><a href="/blog/feed.xml">RSS</a></div>
 </footer>
 <script src="/assets/js/blog.js"></script>
-<script src="/assets/js/dither.js?v=${ASSET_V}"></script>
 </body>
 </html>
 `;
