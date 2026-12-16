@@ -147,6 +147,26 @@
     starts = secs.map(function (s) { return s.getBoundingClientRect().top + window.scrollY; });
     forms = secs.map(function (s) { return +s.dataset.form; });
     dims = secs.map(function (s) { return s.dataset.dim ? 0.4 : 1; });
+    measureText();
+  }
+
+  // text that pushes the dots away: every block of copy on the story screens, the work list and the contact screen (not the hero or footer).
+  // Stored in page coordinates, padded, and shifted by the scroll each frame, so nothing is measured while animating.
+  var TXT = 'main .beat .copy > *, main .how .copy > :not(.tests), main .how .tests .row, main .work h2, main .work .tile, main .work .more, main .contact .hero-sub, main .contact .btn, main .contact-links a';
+  // Text is measured line by line, so the clear space hugs the words; cards and buttons use their whole box.
+  var MAXR = 192, RL = new Float32Array(MAXR), RT = new Float32Array(MAXR), RR = new Float32Array(MAXR), RB = new Float32Array(MAXR), nRect = 0, RPAD = 8;
+  function measureText() {
+    nRect = 0;
+    var range = document.createRange();
+    document.querySelectorAll(TXT).forEach(function (el) {
+      var boxy = el.matches('.tile, .btn'), list;
+      if (boxy) list = [el.getBoundingClientRect()];
+      else { range.selectNodeContents(el); list = range.getClientRects(); }
+      for (var i = 0; i < list.length && nRect < MAXR; i++) {
+        var b = list[i]; if (b.width < 2 || b.height < 2) continue;
+        RL[nRect] = b.left - RPAD; RR[nRect] = b.right + RPAD; RT[nRect] = b.top + window.scrollY - RPAD; RB[nRect] = b.bottom + window.scrollY + RPAD; nRect++;
+      }
+    });
   }
 
   function progress() {
@@ -204,6 +224,7 @@
   window.addEventListener('accentpick', function () { bloomPending = true; });
   readAccent();
   window.addEventListener('accentchange', readAccent);
+  var VRECT = [new Float32Array(192), new Float32Array(192), new Float32Array(192), new Float32Array(192)];
   var AQ = 16, BATCH = new Array(4 * AQ);      // alpha steps per batch, and the batches (accent/ink x two sizes x AQ)
   var dimNow = 1, blurNow = 0, lastBlur = -1, SINT = new Float32Array(64), COST = new Float32Array(64);
 
@@ -257,6 +278,9 @@
     var k64;
     for (k64 = 0; k64 < 64; k64++) { SINT[k64] = Math.sin(tt * 0.8 + k64); COST[k64] = Math.cos(tt * 0.7 + k64 * 1.3); }     // shared drift phases: 128 trig calls a frame instead of thousands
     var mouseOn = mouse.x > -999 && !reduce, skipHidden = mobile && kk < 0.02 && !reduce;
+    // text rects on screen right now, in viewport coordinates
+    var sy = window.scrollY, vr = 0, VL = VRECT[0], VT = VRECT[1], VR = VRECT[2], VB = VRECT[3];
+    for (var rq = 0; rq < nRect; rq++) { var rt = RT[rq] - sy, rb = RB[rq] - sy; if (rb < 0 || rt > H) continue; VL[vr] = RL[rq]; VR[vr] = RR[rq]; VT[vr] = rt; VB[vr] = rb; vr++; }
     // dots are batched: one path per colour, size and alpha step, filled once each, instead of one draw call per dot
     for (var bq = 0; bq < BATCH.length; bq++) BATCH[bq] = null;
 
@@ -274,6 +298,13 @@
       if (mouseOn) {
         var dx = tx - mouse.x, dy = ty - mouse.y, d2 = dx * dx + dy * dy;
         if (d2 < 9000) { var d = Math.sqrt(d2) + 0.01, push = (1 - d / 95) * 30; tx += dx / d * push; ty += dy / d * push; }
+      }
+      // text repels: a dot whose target falls on a line of copy goes out past that line's nearest edge, each by its own
+      // small distance (from its random delay), so the pushed dots spread into a soft halo instead of tracing a hard outline
+      for (var tr = 0; tr < vr; tr++) {
+        if (tx <= VL[tr] || tx >= VR[tr] || ty <= VT[tr] || ty >= VB[tr]) continue;
+        var el = tx - VL[tr], er = VR[tr] - tx, et = ty - VT[tr], eb = VB[tr] - ty, m = Math.min(el, er, et, eb), sp = delay[i] * 22;
+        if (m === el) tx = VL[tr] - sp; else if (m === er) tx = VR[tr] + sp; else if (m === et) ty = VT[tr] - sp; else ty = VB[tr] + sp;
       }
 
       px[i] += (tx - px[i]) * (reduce ? 1 : 0.12);
