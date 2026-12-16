@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="/main.css" />
 <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") === "light" ? "light" : "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
 <script>
-/* accent colour: derive readable shades per theme from any picked colour, then decide whether the gate shows */
+/* accent colour: derive readable shades per theme from any picked colour; the gate opens on every visit except for crawlers */
 (function () {
   var DEFAULT = '#ef8a3f', root = document.documentElement;
   function h2r(h) { h = h.replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
@@ -57,7 +57,7 @@
   try { saved = localStorage.getItem('accent'); } catch (e) {}
   if (saved) window.applyAccent(saved);
   var isBot = /bot|crawl|spider|slurp|lighthouse|pagespeed|headless|prerender/i.test(navigator.userAgent);
-  root.dataset.gate = ((saved && !force) || isBot) ? 'done' : 'open';
+  root.dataset.gate = (isBot && !force) ? 'done' : 'open';
   window.__gatePromise = new Promise(function (res) { window.__gateDone = res; });
   if (root.dataset.gate === 'done') window.__gateDone();
 })();
@@ -110,21 +110,25 @@
 </head>
 <body>
 
-<div class="gate" id="gate" data-nosnippet role="dialog" aria-modal="true" aria-labelledby="gate-title">
+<div class="gate" id="gate" tabindex="-1" data-nosnippet role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <canvas class="gate-field" aria-hidden="true"></canvas>
   <div class="gate-in">
     <p class="gate-h" id="gate-title">What colour do you see me in<span class="gate-dot">?</span></p>
     <p class="gate-name" aria-hidden="true">Saad Bin Asad</p>
-    <div class="gate-sw" role="group" aria-label="Colour">
-      <button class="sw" type="button" data-c="#ef8a3f" data-mood="Ember" data-line="Warm, and a bit stubborn." style="--c:#ef8a3f" aria-label="Orange, Ember"></button>
-      <button class="sw" type="button" data-c="#5b9cff" data-mood="Signal" data-line="Calm and exact." style="--c:#5b9cff" aria-label="Blue, Signal"></button>
-      <button class="sw" type="button" data-c="#3fc1b0" data-mood="Tide" data-line="Patient, hard to rattle." style="--c:#3fc1b0" aria-label="Teal, Tide"></button>
-      <button class="sw" type="button" data-c="#ef6f8a" data-mood="Flush" data-line="Loud, in a friendly way." style="--c:#ef6f8a" aria-label="Rose, Flush"></button>
-      <button class="sw" type="button" data-c="#e8c547" data-mood="Static" data-line="Hard to ignore." style="--c:#e8c547" aria-label="Yellow, Static"></button>
-      <button class="sw" type="button" data-c="#6fcf7f" data-mood="Canopy" data-line="Grows quietly." style="--c:#6fcf7f" aria-label="Green, Canopy"></button>
-      <label class="sw sw-custom" data-mood="Yours" data-line="Any colour works. I will keep it readable." aria-label="Custom colour"><input type="color" value="#ef8a3f"><span aria-hidden="true">+</span></label>
+    <div class="gate-sky">
+      <svg class="gate-lines" aria-hidden="true"><polyline pathLength="1" /></svg>
+      <div class="gate-sw" role="group" aria-label="Colour">
+        <button class="sw" type="button" data-c="#ef8a3f" data-mood="Ember" data-line="Warm, and a bit stubborn." style="--c:#ef8a3f;--x:6%;--y:70%;--i:0" aria-label="Orange, Ember"><span class="sw-star"></span><span class="sw-name">Ember</span></button>
+        <button class="sw" type="button" data-c="#5b9cff" data-mood="Signal" data-line="Calm and exact." style="--c:#5b9cff;--x:20%;--y:30%;--i:1" aria-label="Blue, Signal"><span class="sw-star"></span><span class="sw-name">Signal</span></button>
+        <button class="sw" type="button" data-c="#3fc1b0" data-mood="Tide" data-line="Patient, hard to rattle." style="--c:#3fc1b0;--x:35%;--y:58%;--i:2" aria-label="Teal, Tide"><span class="sw-star"></span><span class="sw-name">Tide</span></button>
+        <button class="sw" type="button" data-c="#ef6f8a" data-mood="Flush" data-line="Loud, in a friendly way." style="--c:#ef6f8a;--x:50%;--y:18%;--i:3" aria-label="Rose, Flush"><span class="sw-star"></span><span class="sw-name">Flush</span></button>
+        <button class="sw" type="button" data-c="#e8c547" data-mood="Static" data-line="Hard to ignore." style="--c:#e8c547;--x:65%;--y:52%;--i:4" aria-label="Yellow, Static"><span class="sw-star"></span><span class="sw-name">Static</span></button>
+        <button class="sw" type="button" data-c="#6fcf7f" data-mood="Canopy" data-line="Grows quietly." style="--c:#6fcf7f;--x:80%;--y:26%;--i:5" aria-label="Green, Canopy"><span class="sw-star"></span><span class="sw-name">Canopy</span></button>
+        <label class="sw sw-custom" data-mood="Yours" data-line="Any colour works. I will keep it readable." style="--x:94%;--y:64%;--i:6" aria-label="Custom colour"><input type="color" value="#ef8a3f"><span class="sw-star"></span><span class="sw-name">Yours</span></label>
+      </div>
     </div>
-    <p class="gate-p" id="gate-mood" aria-live="polite">Pick one and the whole site follows.</p>
-    <button class="gate-skip" type="button" data-c="#ef8a3f">Keep orange</button>
+    <p class="gate-p" id="gate-mood" aria-live="polite">Pick a star and the whole site takes its colour.</p>
+    <button class="gate-skip" type="button" data-c="#ef8a3f">Keep Ember</button>
   </div>
 </div>
 

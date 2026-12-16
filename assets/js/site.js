@@ -5,11 +5,10 @@
   var canvas = document.getElementById('field');
   var ctx = canvas.getContext('2d');
   var N = window.innerWidth < 768 ? 3600 : 7000;
-  // background: comets (3D position, perspective-scaled) falling past invisible suns; see descent() and the draw block
-  var NC = window.innerWidth < 768 ? 3 : 7, TP = window.innerWidth < 768 ? 50 : 120;
-  var cox = new Float32Array(NC), coy = new Float32Array(NC), coz = new Float32Array(NC), covx = new Float32Array(NC), covy = new Float32Array(NC), covz = new Float32Array(NC), cage = new Float32Array(NC), clife = new Float32Array(NC), cprox = new Float32Array(NC), csz = new Float32Array(NC), cux = new Float32Array(NC), cuy = new Float32Array(NC), chead = new Int32Array(NC);
-  var ptx = new Float32Array(NC * TP), pty = new Float32Array(NC * TP), ptvx = new Float32Array(NC * TP), ptvy = new Float32Array(NC * TP), pta = new Float32Array(NC * TP), ptl = new Float32Array(NC * TP), ptt = new Uint8Array(NC * TP);
-  var GL_ION, GL_DUST, GL_COMA, GL_CORE;
+  // background: falling stars, straight streaks from one radiant above the top-right corner, like a meteor shower; see fall() and the draw block
+  var NS = window.innerWidth < 768 ? 6 : 12;
+  var stx = new Float32Array(NS), sty = new Float32Array(NS), svx = new Float32Array(NS), svy = new Float32Array(NS), sage = new Float32Array(NS), slife = new Float32Array(NS), slen = new Float32Array(NS), swid = new Float32Array(NS), swait = new Float32Array(NS), scol = new Uint8Array(NS);
+  var GL_HEAD, GL_CORE;
   var K = 6, nameGap = 4;              // formations: name, noise, clusters, lattice, test, name
   var W = 0, H = 0, dpr = 1, mobile = false;
 
@@ -56,7 +55,7 @@
   function build() {
     W = window.innerWidth; H = window.innerHeight; mobile = W < 768;
     dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2);          // phones: fewer pixels to fill every frame
-    FS = Math.min(24, Math.max(11, Math.sqrt(W * H) / 56));      // comet size follows the screen
+    FS = Math.min(1.4, Math.max(0.9, Math.sqrt(W * H) / 900));      // falling-star size follows the screen
     canvas.width = W * dpr; canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
@@ -135,9 +134,7 @@
     }
     firstBuild = false;
     window.__anchor = { ax: ax, ay: ay, R: R };
-    var ra = rng(21);
-    for (var q = 0; q < NC; q++) { spawn(q, false); cage[q] = ra() * 300; }
-    if (reduce) for (var wq = 0; wq < 320; wq++) descent(wq * 40, 1);
+    for (var q = 0; q < NS; q++) spawn(q, false);
 
     // section map
     var secs = Array.prototype.slice.call(document.querySelectorAll('main .s'));
@@ -161,59 +158,25 @@
   function sprite(rgb) { var c = document.createElement('canvas'); c.width = c.height = 32; var g = c.getContext('2d'); g.fillStyle = 'rgb(' + rgb.join(',') + ')'; g.beginPath(); g.arc(16, 16, 15.5, 0, 6.2832); g.fill(); return c; }
   var SPR_A, SPR_I, ACCENT = [239, 138, 63], INK_S = 'rgba(233,237,238,', BOOST = 1, LINKC = [239, 138, 63];
   function readAccent() { var cs = getComputedStyle(document.documentElement), v = cs.getPropertyValue('--dot-accent-rgb').split(',').map(Number), k = cs.getPropertyValue('--dot-ink-rgb').split(',').map(Number); if (v.length === 3 && !v.some(isNaN)) ACCENT = v; if (k.length === 3 && !k.some(isNaN)) INK_S = 'rgba(' + k.join(',') + ','; var lk = cs.getPropertyValue('--link-rgb').split(',').map(Number); if (lk.length === 3 && !lk.some(isNaN)) LINKC = lk; var bo = parseFloat(cs.getPropertyValue('--dot-boost')); if (bo > 0) BOOST = bo; SPR_A = sprite(ACCENT); SPR_I = sprite(k.length === 3 && !k.some(isNaN) ? k : [233, 237, 238]); flowerShades(); }
-  // launch one comet: from a screen edge aimed near the middle (so it curves round a sun), or from the centre in the colour-pick burst
+  // launch one falling star somewhere in the upper sky, heading away from the radiant; in the colour-pick shower they come in quick succession
   function spawn(c, burst) {
-    var an, sp;
-    if (burst) { an = (c / NC) * 6.2832 + Math.random() * 0.6; sp = 4 + Math.random() * 2.5; cox[c] = W / 2; coy[c] = H / 2; }
-    else {
-      var side = (Math.random() * 4) | 0, u = Math.random();
-      cox[c] = side === 0 ? -30 : side === 1 ? W + 30 : u * W; coy[c] = side === 2 ? -30 : side === 3 ? H + 30 : u * H;
-      an = Math.atan2(H * (0.3 + Math.random() * 0.4) - coy[c], W * (0.3 + Math.random() * 0.4) - cox[c]); sp = 1.7 + Math.random() * 1.3;
-    }
-    covx[c] = Math.cos(an) * sp; covy[c] = Math.sin(an) * sp;
-    csz[c] = 0.45 + Math.pow(Math.random(), 1.8) * 1.7;                     // random size: mostly small ones, the odd big one
-    coz[c] = 0.3 + Math.random() * 1.7; covz[c] = (Math.random() - 0.5) * 0.004;
-    cage[c] = 0; clife[c] = 900 + Math.random() * 600; cprox[c] = 0.3; cux[c] = -Math.cos(an); cuy[c] = -Math.sin(an);
-    for (var j = 0; j < TP; j++) { pta[c * TP + j] = 1; ptl[c * TP + j] = 0; }
+    var x = (Math.random() * 1.15 - 0.1) * W, y = (Math.random() * 0.5 - 0.08) * H, dx = x - W * 1.15, dy = y + H * 0.4, d = Math.hypot(dx, dy) || 1;
+    var sp = (burst ? 15 : 11 + Math.random() * 7) * FS;
+    stx[c] = x; sty[c] = y; svx[c] = dx / d * sp; svy[c] = dy / d * sp;
+    sage[c] = 0; slife[c] = 32 + Math.random() * 34;
+    slen[c] = (110 + Math.pow(Math.random(), 1.6) * 230) * FS; swid[c] = (0.7 + Math.pow(Math.random(), 2) * 1.6) * FS;   // mostly faint, the odd bright one
+    scol[c] = (Math.random() * 5) | 0;
+    swait[c] = burst ? c * 5 + Math.random() * 8 : 20 + Math.random() * (mobile ? 200 : 170);
   }
-  // one step: each comet feels the pull of 4 drifting invisible suns (plus one under the cursor), throws off an ion tail and a dust tail
-  function descent(time, dt) {
-    var tt = time * 0.001, m = Math.min(W, H), G = 1100 * (m / 800), c, w, j;
-    if (bloomPending) { bloomPending = false; for (c = 0; c < NC; c++) spawn(c, true); }       // colour chosen: all comets leave the centre together
-    var wx = [], wy = [], wg = [], we = [];
-    for (w = 0; w < 4; w++) { wx.push(W * (0.5 + 0.36 * Math.sin(tt * 0.05 * (w + 1) + w * 2.1 + 1.2))); wy.push(H * (0.5 + 0.34 * Math.cos(tt * 0.04 * (w + 2) + w * 1.3 + 0.9))); wg.push(G); we.push(m * 0.1); }
-    if (mouse.x > -999) { wx.push(mouse.x); wy.push(mouse.y); wg.push(G * 0.5); we.push(m * 0.05); }
-    for (c = 0; c < NC; c++) {
-      var ax = 0, ay = 0, best = 1e12, bx = 0, by = 0, x = cox[c], y = coy[c];
-      for (w = 0; w < wx.length; w++) {
-        var dx = wx[w] - x, dy = wy[w] - y, r2 = dx * dx + dy * dy, d2 = r2 + we[w] * we[w], inv = wg[w] / (d2 * Math.sqrt(d2));
-        ax += dx * inv; ay += dy * inv;
-        if (r2 < best) { best = r2; bx = dx; by = dy; }
-      }
-      var vx = covx[c] + ax * dt, vy = covy[c] + ay * dt, sp = Math.hypot(vx, vy);
-      if (sp > 7) { vx *= 7 / sp; vy *= 7 / sp; }
-      covx[c] = vx; covy[c] = vy; cox[c] += vx * dt; coy[c] += vy * dt; coz[c] += covz[c] * dt;
-      if (coz[c] < 0.2 || coz[c] > 2.2) covz[c] = -covz[c];
-      cage[c] += dt;
-      var dist = Math.sqrt(best) + 1, ux = -bx / dist, uy = -by / dist, prox = Math.min(1, Math.max(0.25, 1.1 - dist / (m * 0.6)));   // tails point away from the nearest sun and grow as it gets close
-      cux[c] = ux; cuy[c] = uy; cprox[c] += (prox - cprox[c]) * 0.04;
-      var nI = Math.floor(cprox[c] * 3 * csz[c] + Math.random()), nD = Math.floor(cprox[c] * 2 * csz[c] + Math.random()), k, o;
-      for (k = 0; k < nI + nD; k++) {
-        o = c * TP + chead[c]; chead[c] = (chead[c] + 1) % TP;
-        var ion = k < nI, ang = (Math.random() - 0.5) * (ion ? 0.07 : 0.5), ca = Math.cos(ang), sa = Math.sin(ang), rx = ux * ca - uy * sa, ry = ux * sa + uy * ca;
-        ptx[o] = x + (Math.random() - 0.5) * 3; pty[o] = y + (Math.random() - 0.5) * 3; pta[o] = 0; ptt[o] = ion ? 0 : 1;
-        if (ion) { ptvx[o] = rx * (2.4 + Math.random() * 1.2); ptvy[o] = ry * (2.4 + Math.random() * 1.2); ptl[o] = (50 + Math.random() * 25) * (0.7 + csz[c] * 0.3); }                        // ion: fast, dead straight
-        else { ptvx[o] = vx * 0.8 + rx * 0.35; ptvy[o] = vy * 0.8 + ry * 0.35; ptl[o] = (85 + Math.random() * 40) * (0.7 + csz[c] * 0.3); }                                              // dust: carries the comet's motion, so it lags and curves
-      }
-      for (j = c * TP; j < c * TP + TP; j++) {
-        if (pta[j] >= ptl[j]) continue;
-        if (ptt[j] === 1) { ptvx[j] += ux * 0.006 * dt; ptvy[j] += uy * 0.006 * dt; }
-        ptx[j] += ptvx[j] * dt; pty[j] += ptvy[j] * dt; pta[j] += dt;
-      }
-      if (cage[c] > clife[c] || cox[c] < -250 || cox[c] > W + 250 || coy[c] < -250 || coy[c] > H + 250) spawn(c, false);
+  function fall(dt) {
+    if (bloomPending) { bloomPending = false; for (var b = 0; b < NS; b++) spawn(b, true); }   // colour chosen: a shower in the new colour
+    for (var c = 0; c < NS; c++) {
+      if (swait[c] > 0) { swait[c] -= dt; continue; }
+      stx[c] += svx[c] * dt; sty[c] += svy[c] * dt; sage[c] += dt;
+      if (sage[c] > slife[c]) spawn(c, false);
     }
   }
-  // comet colours: several shades of the chosen colour, nudged in lightness and hue so the bed isn't one flat tone
+  // star colours: several shades of the chosen colour, nudged in lightness and hue so the bed isn't one flat tone
   var FLC = [];
   function flowerShades() {
     var r = ACCENT[0] / 255, g = ACCENT[1] / 255, b = ACCENT[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, h = 0, sa = 0;
@@ -230,9 +193,9 @@
       g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return cv;
     }
     var core = FLC[4].split(',').map(Number).map(function (v) { return light ? Math.round(v * 0.45) : Math.round(v + (255 - v) * 0.8); }).join(',');
-    GL_ION = glow(FLC[light ? 3 : 4], false); GL_DUST = glow(FLC[light ? 1 : 1], false); GL_COMA = glow(FLC[2], false); GL_CORE = glow(core, true);
+    GL_HEAD = glow(FLC[light ? 2 : 4], false); GL_CORE = glow(core, true);
   }
-  var bloomPending = true, FS = 14;
+  var bloomPending = true, FS = 1;
   window.addEventListener('accentpick', function () { bloomPending = true; });
   readAccent();
   window.addEventListener('accentchange', readAccent);
@@ -261,26 +224,27 @@
     var kk = Math.min(nw * 1.5, 1), bgA = (0.55 + 0.45 * kk) * (1 + (BOOST - 1) * (1 - kk));
     var tt = time * 0.001;
 
-    // background comets: only where the hero and the closing screen are, so the middle beats stay clean
+    // falling stars: only where the hero and the closing screen are, so the middle beats stay clean
     var amb = Math.min(1, 0.5 + Math.max(0, 1 - cur * 1.4) * 0.5 + Math.max(0, (cur - 4.2) * 0.65));
-    if (amb > 0.01) {
-      if (!reduce) descent(time, 1);
+    if (amb > 0.01 && !reduce) {
+      fall(1);
       var lightT = document.documentElement.dataset.theme === 'light';
-      ctx.save(); ctx.globalCompositeOperation = lightT ? 'source-over' : 'lighter';           // additive light on dark, plain ink on the light page
-      for (var a1 = 0; a1 < NC; a1++) {
-        var zc = coz[a1], dsc = 1 / (0.55 + zc * 0.75), fade = Math.min(1, cage[a1] / 40, (clife[a1] - cage[a1]) / 60), al = fade * amb * Math.min(BOOST, 1.6) * (1.15 - zc * 0.35);
-        if (fade <= 0) continue;
-        for (var pj = a1 * TP; pj < a1 * TP + TP; pj++) {
-          if (pta[pj] >= ptl[pj]) continue;
-          var tl = pta[pj] / ptl[pj], isD = ptt[pj] === 1, rr = FS * (isD ? 0.55 : 0.32) * (0.6 + tl * (isD ? 2.4 : 1.6)) * dsc * csz[a1];
-          ctx.globalAlpha = Math.min(1, Math.pow(1 - tl, 1.6) * (isD ? 0.2 : 0.3) * al * (0.5 + cprox[a1]));
-          ctx.drawImage(isD ? GL_DUST : GL_ION, ptx[pj] - rr, pty[pj] - rr, rr * 2, rr * 2);
-        }
-        var rc = FS * 1.7 * dsc * csz[a1] * (0.8 + cprox[a1] * 0.7), rk = FS * 0.42 * dsc * Math.sqrt(csz[a1]);
-        ctx.globalAlpha = Math.min(1, 0.6 * al); ctx.drawImage(GL_COMA, cox[a1] - rc, coy[a1] - rc, rc * 2, rc * 2);
-        ctx.globalAlpha = Math.min(1, 0.95 * al); ctx.drawImage(GL_CORE, cox[a1] - rk, coy[a1] - rk, rk * 2, rk * 2);
+      ctx.save(); ctx.globalCompositeOperation = lightT ? 'source-over' : 'lighter'; ctx.lineCap = 'round';   // additive light on dark, plain ink on the light page
+      for (var a1 = 0; a1 < NS; a1++) {
+        if (swait[a1] > 0) continue;
+        var lt = sage[a1] / slife[a1], al = Math.pow(Math.sin(Math.PI * Math.min(lt, 1)), 0.7) * amb * Math.min(BOOST, 1.4);   // flares up, then burns out
+        if (al < 0.02) continue;
+        var sp1 = Math.hypot(svx[a1], svy[a1]), len = slen[a1] * Math.min(1, sage[a1] / 10), hx = stx[a1], hy = sty[a1], tx0 = hx - svx[a1] / sp1 * len, ty0 = hy - svy[a1] / sp1 * len;
+        var col = FLC[scol[a1]], gr = ctx.createLinearGradient(tx0, ty0, hx, hy);
+        gr.addColorStop(0, 'rgba(' + col + ',0)'); gr.addColorStop(0.75, 'rgba(' + col + ',' + (0.35 * al) + ')'); gr.addColorStop(1, 'rgba(' + col + ',' + (0.9 * al) + ')');
+        ctx.strokeStyle = gr; ctx.lineWidth = swid[a1];
+        ctx.beginPath(); ctx.moveTo(tx0, ty0); ctx.lineTo(hx, hy); ctx.stroke();
+        var rh = 9 * swid[a1], rk = 3.2 * swid[a1];
+        ctx.globalAlpha = 0.55 * al; ctx.drawImage(GL_HEAD, hx - rh, hy - rh, rh * 2, rh * 2);
+        ctx.globalAlpha = al; ctx.drawImage(GL_CORE, hx - rk, hy - rk, rk * 2, rk * 2);
+        ctx.globalAlpha = 1;
       }
-      ctx.globalAlpha = 1; ctx.restore();
+      ctx.restore();
     }
     var ex = fx[fa0], ey = fy[fa0], ea = fa[fa0], gx = fx[fb0], gy = fy[fb0], ga = fa[fb0];
     var drift = (fa0 === 1 || fb0 === 1) ? 5 : 1.4;
@@ -385,39 +349,92 @@
 (function () {
   var root = document.documentElement, gate = document.getElementById('gate');
   var page = document.querySelectorAll('header, main, footer, .menu');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches, DEF = '#ef8a3f', busy = false;
   var mood = document.getElementById('gate-mood'), moodDefault = mood.textContent;
+  var skip = gate.querySelector('.gate-skip'), ci = gate.querySelector('input[type=color]'), cl = gate.querySelector('.sw-custom');
+  var saved = null; try { saved = localStorage.getItem('accent'); } catch (e) {}
+
+  // the gate opens on every visit, so offer the colour from last time as the quick way through
+  function last() { return saved || DEF; }
+  function syncSkip() {
+    var h = last().toLowerCase(), m = gate.querySelector('.sw[data-c="' + h + '"]');
+    skip.dataset.c = h; skip.textContent = 'Keep ' + (m ? m.dataset.mood : 'yours');
+    if (!m) { ci.value = h; cl.style.setProperty('--c', h); }
+  }
+  syncSkip();
+
+  // a still, faint starfield behind the constellation
+  var field = gate.querySelector('.gate-field');
+  function stars() {
+    var w = gate.clientWidth, h = gate.clientHeight, d = Math.min(window.devicePixelRatio || 1, 2), g = field.getContext('2d');
+    field.width = w * d; field.height = h * d; g.setTransform(d, 0, 0, d, 0, 0);
+    var ink = getComputedStyle(root).getPropertyValue('--ink-rgb').trim() || '233,237,238', seed = 11;
+    function r() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    for (var i = 0, n = Math.round(w * h / 4200); i < n; i++) {
+      var z = r(); g.globalAlpha = 0.12 + z * z * 0.6; g.fillStyle = 'rgb(' + ink + ')';
+      g.beginPath(); g.arc(r() * w, r() * h, 0.35 + z * z * 0.9, 0, 6.2832); g.fill();
+    }
+  }
+  // the constellation: a line through the stars in order, laid out in real pixels so it draws on evenly
+  var sky = gate.querySelector('.gate-sky'), svg = sky.querySelector('svg'), poly = svg.querySelector('polyline');
+  function lines() {
+    var w = sky.clientWidth, h = sky.clientHeight;
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    poly.setAttribute('points', Array.prototype.map.call(gate.querySelectorAll('.sw'), function (b) {
+      return (parseFloat(b.style.getPropertyValue('--x')) / 100 * w).toFixed(1) + ',' + (parseFloat(b.style.getPropertyValue('--y')) / 100 * h).toFixed(1);
+    }).join(' '));
+  }
+  stars(); lines();
+  window.addEventListener('resize', function () { if (root.dataset.gate === 'open') { stars(); lines(); } });
+  window.addEventListener('accentchange', function () { if (root.dataset.gate === 'open') stars(); });
+
   function say(el) { mood.textContent = ''; if (!el) { mood.textContent = moodDefault; return; } var n = document.createElement('b'); n.textContent = el.dataset.mood + '. '; mood.appendChild(n); mood.appendChild(document.createTextNode(el.dataset.line)); }
   function setInert(on) { page.forEach(function (el) { el.inert = on; }); }
+  function focusFirst() { gate.focus({ preventScroll: true }); }   // focus the dialog, not a star, so nothing looks pre-picked
   function open() {
     var mb = document.querySelector('.menu-btn'); if (mb && mb.getAttribute('aria-expanded') === 'true') mb.click();
-    root.dataset.gate = 'open'; setInert(true);
-    var f = gate.querySelector('.sw'); if (f) f.focus();
+    gate.classList.remove('picked'); gate.querySelectorAll('.chosen').forEach(function (c) { c.classList.remove('chosen'); });
+    busy = false; syncSkip(); stars();
+    root.dataset.gate = 'open'; setInert(true); focusFirst();
   }
   function finish(h) {
     window.applyAccent(h);
-    try { localStorage.setItem('accent', h); } catch (e) {}
+    saved = h; try { localStorage.setItem('accent', h); } catch (e) {}
     root.dataset.gate = 'done'; setInert(false);
     gate.style.removeProperty('--pick'); say(null);
     window.dispatchEvent(new Event('accentchange'));
     window.dispatchEvent(new Event('accentpick'));
     window.__gateDone();
   }
-  gate.querySelectorAll('[data-c]').forEach(function (b) {
-    b.addEventListener('click', function () { finish(b.dataset.c); });
-    b.addEventListener('pointerenter', function () { gate.style.setProperty('--pick', b.dataset.c); say(b); });
-    b.addEventListener('focus', function () { gate.style.setProperty('--pick', b.dataset.c); say(b); });
+  // the picked star drops out of the sky towards the bottom left, the way the background stars fall, and the site opens behind it
+  function pick(btn, h) {
+    if (busy) return; busy = true;
+    var star = btn && btn.querySelector('.sw-star');
+    if (reduce || !star || !star.animate) { finish(h); return; }
+    var b = star.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+    var ang = 128, dist = Math.hypot(window.innerWidth, window.innerHeight) * 1.1;
+    var el = document.createElement('div'); el.className = 'gate-fall'; el.style.cssText = 'left:' + x + 'px;top:' + y + 'px;--c:' + h;
+    el.innerHTML = '<i></i><b></b>'; document.body.appendChild(el);
+    btn.classList.add('chosen'); gate.classList.add('picked');
+    el.animate([{ transform: 'rotate(' + ang + 'deg) translateX(0)' }, { transform: 'rotate(' + ang + 'deg) translateX(' + dist + 'px)' }], { duration: 1100, easing: 'cubic-bezier(.55,0,.9,.4)', fill: 'forwards' });
+    el.firstChild.animate([{ transform: 'scaleX(0)', opacity: 0 }, { transform: 'scaleX(1)', opacity: 1, offset: .35 }, { transform: 'scaleX(1.6)', opacity: 1 }], { duration: 1100, fill: 'forwards' });
+    setTimeout(function () { finish(h); }, 380);
+    setTimeout(function () { el.remove(); btn.classList.remove('chosen'); gate.classList.remove('picked'); busy = false; }, 1200);
+  }
+
+  gate.querySelectorAll('.sw[data-c]').forEach(function (b) {
+    b.addEventListener('click', function () { pick(b, b.dataset.c); });
   });
-  gate.querySelectorAll('.gate-sw .sw').forEach(function (b) {
-    function clear() { gate.style.removeProperty('--pick'); say(null); }
+  gate.querySelectorAll('.sw').forEach(function (b) {
+    function show() { gate.style.setProperty('--pick', b === cl ? ci.value : b.dataset.c); say(b); }
+    function clear() { if (!busy) { gate.style.removeProperty('--pick'); say(null); } }
+    b.addEventListener('pointerenter', show); b.addEventListener('focusin', show);
     b.addEventListener('pointerleave', clear); b.addEventListener('focusout', clear);
   });
-  var ci = gate.querySelector('input[type=color]');
-  ci.addEventListener('input', function () { gate.style.setProperty('--pick', ci.value); });
-  ci.addEventListener('change', function () { finish(ci.value); });
-  var cl = gate.querySelector('.sw-custom');
-  cl.addEventListener('pointerenter', function () { gate.style.setProperty('--pick', ci.value); say(cl); });
-  ci.addEventListener('focus', function () { gate.style.setProperty('--pick', ci.value); say(cl); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.dataset.gate === 'open') { var sv = null; try { sv = localStorage.getItem('accent'); } catch (x) {} finish(sv || '#ef8a3f'); } });
+  skip.addEventListener('click', function () { var m = gate.querySelector('.sw[data-c="' + skip.dataset.c + '"]'); pick(m || cl, skip.dataset.c); });
+  ci.addEventListener('input', function () { gate.style.setProperty('--pick', ci.value); cl.style.setProperty('--c', ci.value); });
+  ci.addEventListener('change', function () { pick(cl, ci.value); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.dataset.gate === 'open' && !busy) finish(last()); });
   document.querySelectorAll('.colour-btn, .menu-colour').forEach(function (b) { b.addEventListener('click', open); });
-  if (root.dataset.gate === 'open') { setInert(true); var f0 = gate.querySelector('.sw'); if (f0) f0.focus(); }
+  if (root.dataset.gate === 'open') { setInert(true); focusFirst(); }
 })();

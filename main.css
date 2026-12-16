@@ -191,28 +191,65 @@
     * { transition: none !important; }
   }
 
-  /* colour gate: a full-screen choice before the hero */
-  .gate { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: var(--pad); background: var(--bg); transition: opacity .6s cubic-bezier(.16,1,.3,1), visibility 0s linear .6s; }
+  /* colour gate: a night sky before the hero; the colours are stars in one constellation, and the one you pick falls */
+  .gate { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: var(--pad); background: radial-gradient(120% 70% at 50% 115%, color-mix(in srgb, var(--pick, var(--accent)) 14%, transparent), transparent 70%), var(--bg); transition: opacity .6s cubic-bezier(.16,1,.3,1), visibility 0s linear .6s; }
   :root[data-gate="done"] .gate { opacity: 0; visibility: hidden; pointer-events: none; }
   :root[data-gate="open"] { overflow: hidden; }
-  .gate-in { width: 100%; max-width: 1100px; text-align: center; }
+  .gate:focus { outline: none; }
+  .gate-field { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .gate-in { position: relative; width: 100%; max-width: 1100px; text-align: center; }
   .gate-h { max-width: 14ch; margin-inline: auto; font-family: "Bricolage Grotesque", var(--sans); font-size: clamp(2rem, 5.2vw, 4.4rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1; color: var(--head); }
-  .gate-name { margin-top: clamp(20px, 4vh, 40px); font-family: "Bricolage Grotesque", var(--sans); font-size: clamp(2.5rem, 9vw, 7.5rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: transparent; background-image: radial-gradient(circle closest-side, var(--pick, var(--accent)) 78%, transparent 86%); background-size: 6px 6px; -webkit-background-clip: text; background-clip: text; transition: background-image .2s; }
+  .gate-name { margin-top: clamp(16px, 3vh, 32px); font-family: "Bricolage Grotesque", var(--sans); font-size: clamp(2.5rem, 9vw, 7.5rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: transparent; background-image: radial-gradient(circle closest-side, var(--pick, var(--accent)) 78%, transparent 86%); background-size: 6px 6px; -webkit-background-clip: text; background-clip: text; transition: background-image .2s; }
   @media (max-width: 767px) { .gate-name { background-size: 4px 4px; } }
   .gate-dot { color: var(--pick, var(--accent)); transition: color .25s; }
-  .gate-p { margin-top: 22px; color: var(--muted); font-size: clamp(1.05rem, 1.6vw, 1.4rem); }
-  .gate-sw { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 640px; margin: clamp(24px, 5vh, 44px) auto 0; }
-  .gate-p { min-height: 2.8em; }
-  .gate-p b { color: var(--ink); font-weight: 600; }
-  .sw { position: relative; width: clamp(52px, 7vw, 76px); aspect-ratio: 1; background: var(--c); border: 0; padding: 0; cursor: pointer; outline: 2px solid transparent; outline-offset: 0; transition: transform .35s cubic-bezier(.16,1,.3,1), outline-color .25s, outline-offset .35s; }
-  .sw:hover, .sw:focus-visible, .sw-custom:focus-within { transform: translateY(-4px); outline-color: var(--ink); outline-offset: 4px; }
-  .sw:active { transform: scale(.96); transition-duration: .1s; }
-  .sw-custom { display: grid; place-items: center; background: transparent; border: 1px solid var(--line); color: var(--muted); font-size: 1.6rem; overflow: visible; }
+
+  .gate-sky { position: relative; width: min(760px, 100%); height: clamp(150px, 24vh, 220px); margin: clamp(18px, 4vh, 40px) auto 0; }
+  .gate-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .gate-lines polyline { fill: none; stroke: var(--pick, var(--ink)); stroke-opacity: .22; stroke-width: 1; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: gate-draw 1.6s cubic-bezier(.65,0,.35,1) .2s forwards; transition: stroke .3s, stroke-opacity .3s; }
+  .gate:has(.sw:hover, .sw:focus-visible, .sw-custom:focus-within) .gate-lines polyline { stroke-opacity: .55; }
+  @keyframes gate-draw { to { stroke-dashoffset: 0; } }
+  .gate-sw { position: absolute; inset: 0; }
+  .sw { position: absolute; left: var(--x); top: var(--y); width: 52px; height: 52px; margin: -26px 0 0 -26px; padding: 0; background: none; border: 0; border-radius: 50%; color: var(--muted); cursor: pointer; }
+  .sw:focus-visible, .sw-custom:focus-within { outline: 1px solid var(--ink); outline-offset: -6px; }
+  .sw-star { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: radial-gradient(circle, #fff 0 25%, var(--c) 60%); box-shadow: 0 0 10px 2px color-mix(in srgb, var(--c) 75%, transparent), 0 0 34px 8px color-mix(in srgb, var(--c) 25%, transparent); opacity: 0; transform: scale(.2); animation: gate-ignite .7s cubic-bezier(.16,1,.3,1) calc(.45s + var(--i) * .16s) forwards, gate-twinkle 4.2s ease-in-out calc(1.6s + var(--i) * .7s) infinite; transition: transform .35s cubic-bezier(.16,1,.3,1); }
+  .sw-star::before, .sw-star::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 1px; margin: -.5px 0 0 -23px; background: linear-gradient(90deg, transparent, var(--c), transparent); opacity: .7; transition: transform .35s cubic-bezier(.16,1,.3,1), opacity .35s; }
+  .sw-star::after { transform: rotate(90deg); }
+  .sw:hover .sw-star, .sw:focus-visible .sw-star, .sw-custom:focus-within .sw-star { transform: scale(1.5); }
+  .sw:hover .sw-star::before, .sw:focus-visible .sw-star::before, .sw-custom:focus-within .sw-star::before { transform: scaleX(1.8); opacity: 1; }
+  .sw:hover .sw-star::after, .sw:focus-visible .sw-star::after, .sw-custom:focus-within .sw-star::after { transform: rotate(90deg) scaleX(1.8); opacity: 1; }
+  @keyframes gate-ignite { to { opacity: 1; transform: scale(1); } }
+  @keyframes gate-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(.55); } }
+  .sw-name { position: absolute; left: 50%; top: calc(100% - 4px); width: 8em; margin-left: -4em; text-align: center; font-size: .78rem; letter-spacing: .01em; white-space: nowrap; opacity: 0; animation: gate-show .7s ease calc(.7s + var(--i) * .16s) forwards; transition: color .25s; }
+  @keyframes gate-show { to { opacity: 1; } }
+  .sw:hover .sw-name, .sw:focus-visible .sw-name, .sw-custom:focus-within .sw-name { color: var(--ink); }
+  .sw-custom { --c: var(--muted); }
+  .sw-custom .sw-star { background: none; border: 1px solid var(--muted); box-shadow: none; }
+  .sw-custom .sw-star::before, .sw-custom .sw-star::after { width: 14px; margin-left: -7px; background: var(--muted); opacity: 1; }
   .sw-custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-  .gate-skip { margin-top: 28px; padding: 0 0 2px; background: none; border: 0; border-bottom: 1px solid var(--line); font: inherit; color: var(--muted); cursor: pointer; transition: color .3s, border-color .3s; }
-  .gate-skip:hover { color: var(--ink); border-color: var(--accent); }
+  .gate.picked .sw, .gate.picked .gate-lines { opacity: .25; transition: opacity .4s; }
+  .gate.picked .sw.chosen { opacity: 1; }
+  .gate.picked .sw.chosen .sw-star { visibility: hidden; }
+
+  .gate-p { min-height: 2.8em; margin-top: clamp(22px, 4vh, 36px); color: var(--muted); font-size: clamp(1.05rem, 1.6vw, 1.4rem); }
+  .gate-p b { color: var(--ink); font-weight: 600; }
+  .gate-skip { margin-top: 14px; padding: 0 0 2px; background: none; border: 0; border-bottom: 1px solid var(--line); font: inherit; color: var(--muted); cursor: pointer; transition: color .3s, border-color .3s; }
+  .gate-skip:hover, .gate-skip:focus-visible { color: var(--ink); border-color: var(--pick, var(--accent)); }
+
+  /* the picked star falling out of the sky */
+  .gate-fall { position: fixed; z-index: 70; width: 0; height: 0; pointer-events: none; }
+  .gate-fall i { position: absolute; right: -5px; top: -1px; height: 2px; width: 220px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--c)); transform-origin: right center; }
+  .gate-fall b { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle, #fff 0 30%, var(--c) 65%); box-shadow: 0 0 14px 4px color-mix(in srgb, var(--c) 80%, transparent), 0 0 44px 12px color-mix(in srgb, var(--c) 30%, transparent); }
+
+  @media (max-width: 767px) {
+    .gate-sky { height: 170px; }
+    .sw { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
+    .sw-name { font-size: .72rem; }
+  }
   .colour-btn { background: none; border: 0; padding: 0; font: inherit; font-size: 0.95rem; color: var(--muted); cursor: pointer; transition: color .3s; }
   .colour-btn:hover { color: var(--ink); }
   .menu .menu-colour { text-align: left; padding: 14px 0; border: 0; border-top: 1px solid var(--line); background: none; font: inherit; font-size: clamp(2.2rem, 11vw, 3rem); font-weight: 600; letter-spacing: -0.045em; line-height: 1; color: var(--head); cursor: pointer; }
   @media (max-width: 767px) { .colour-btn { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .gate, .sw { transition: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .gate, .sw { transition: none; }
+    .gate-lines polyline, .sw-star, .sw-name { animation: none; stroke-dashoffset: 0; opacity: 1; transform: none; }
+  }
