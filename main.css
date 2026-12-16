@@ -129,6 +129,15 @@
   .foot-row { display: contents; }
   .menu-btn, .menu { display: none; }
 
+  /* desktop: the story screens lock to the viewport as you scroll, like on phones */
+  @media (min-width: 768px) {
+    html { scroll-snap-type: y mandatory; }
+    .beat { min-height: 100dvh; }
+    .hero, .beat, .how, .contact { scroll-snap-align: start; scroll-snap-stop: always; }
+    .work { scroll-snap-align: start; }      /* taller than the screen, so it scrolls freely inside and only snaps at its edges */
+    footer { scroll-snap-align: end; }
+  }
+
   @media (max-width: 767px) {
     :root { --pad: 20px; --u: min(1vw, .52svh); }   /* one text unit from the screen's width and height, so a screen of copy always fits its own screen */
     .nav { padding: 12px var(--pad) 30px; }
@@ -155,7 +164,7 @@
     html { scroll-snap-type: y mandatory; overscroll-behavior-y: none; }
     .hero, .beat, .how, .contact { scroll-snap-align: start; scroll-snap-stop: always; }   /* one flick = one screen, never skipping past one */
     .work { scroll-snap-align: start; }      /* taller than the screen, so it still scrolls freely inside; it only snaps at its edges */
-    footer { scroll-snap-align: start; scroll-snap-stop: always; }
+    footer { scroll-snap-align: end; scroll-snap-stop: always; }   /* snapped by its bottom edge: see the footer rule below */
     h2 { font-size: max(27px, calc(var(--u) * 9.6)); max-width: 12ch; }
     .lede { font-size: max(14px, calc(var(--u) * 4.1)); margin-top: calc(var(--u) * 4.5); }
     .tests, .beat .tests { margin-top: calc(var(--u) * 5); gap: calc(var(--u) * 3.6); }
@@ -176,8 +185,9 @@
     .contact-links { gap: 4px 16px; }
     .contact-links a { padding: 14px 0; }
     .contact { padding-bottom: calc(clamp(32px, 7vh, 72px) + env(safe-area-inset-bottom)); }
-    /* the footer is a screen of its own, so it snaps whole and the last line can't hide under the browser's bottom bar */
-    footer { min-height: 100svh; flex-direction: column; justify-content: flex-end; align-items: stretch; flex-wrap: nowrap; gap: calc(var(--u) * 5); padding: 0 var(--pad) calc(var(--u) * 9 + env(safe-area-inset-bottom)); background: transparent; }
+    /* the footer is a screen of its own, as tall as the screen with the browser bars hidden (lvh); snapping its bottom edge
+       means it fills the view whether or not the bars are showing, so the contact screen never peeks in at the top */
+    footer { min-height: 100lvh; flex-direction: column; justify-content: flex-end; align-items: stretch; flex-wrap: nowrap; gap: calc(var(--u) * 5); padding: 0 var(--pad) calc(var(--u) * 9 + env(safe-area-inset-bottom)); background: transparent; }
     .foot-tag { display: block; font-size: max(30px, calc(var(--u) * 11)); font-weight: 600; letter-spacing: -0.05em; line-height: 1; color: var(--head); }
     .foot-row { display: flex; justify-content: flex-start; gap: 20px; font-size: max(13px, calc(var(--u) * 3.6)); }
   }

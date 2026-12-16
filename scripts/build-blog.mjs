@@ -44,6 +44,7 @@ const SECTIONS = {
   lab: { name: 'Lab Notes', blurb: 'Notes from research in progress. The topics stay private until the work is out.' },
 };
 const OG_IMAGE = `${SITE}/assets/og.png`;
+const ASSET_V = '20261216b';   // bump when main.css, blog.css or theme.js change, so cached copies are refetched
 const releaseTime = (date) => new Date(`${date}T22:00:00+05:00`); // 10 PM PKT
 
 marked.use({ gfm: true });
@@ -102,7 +103,7 @@ function loadPosts() {
 function head({ title, description, urlPath, ogType = 'website', jsonLd = '' }) {
   const url = SITE + urlPath;
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -111,7 +112,7 @@ function head({ title, description, urlPath, ogType = 'website', jsonLd = '' }) 
 <meta name="author" content="Saad Bin Asad" />
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
 <link rel="canonical" href="${url}" />
-<meta name="theme-color" content="#0b0d0e" />
+<meta name="theme-color" content="#f3f4f2" />
 <link rel="alternate" type="application/rss+xml" title="Saad Bin Asad: blog" href="${SITE}/blog/feed.xml" />
 <meta property="og:type" content="${ogType}" />
 <meta property="og:site_name" content="Saad Bin Asad" />
@@ -126,9 +127,9 @@ function head({ title, description, urlPath, ogType = 'website', jsonLd = '' }) 
 <meta name="twitter:image" content="${OG_IMAGE}" />
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
 <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="/main.css" />
-<link rel="stylesheet" href="/assets/blog.css" />
-<script src="/assets/js/theme.js"></script>
+<link rel="stylesheet" href="/main.css?v=${ASSET_V}" />
+<link rel="stylesheet" href="/assets/blog.css?v=${ASSET_V}" />
+<script src="/assets/js/theme.js?v=${ASSET_V}"></script>
 ${jsonLd}
 </head>
 <body>

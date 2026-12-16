@@ -1,5 +1,5 @@
-/* Shared by the blog pages: applies the saved theme and accent colour before first paint (the home page does the same inline). */
-try { document.documentElement.dataset.theme = localStorage.getItem("theme") === "light" ? "light" : "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }
+/* Shared by the blog pages: applies the saved theme (light unless the visitor chose dark) and accent colour before first paint (the home page does the same inline). */
+try { document.documentElement.dataset.theme = localStorage.getItem("theme") === "dark" ? "dark" : "light"; } catch (e) { document.documentElement.dataset.theme = "light"; }
 
 /* accent colour: derive readable shades per theme from any picked colour, then decide whether the gate shows */
 (function () {
