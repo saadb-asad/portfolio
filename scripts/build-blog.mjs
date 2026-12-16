@@ -5,6 +5,7 @@
 // Output (all generated, safe to delete and rebuild):
 //   blog/index.html          the post list
 //   blog/<slug>/index.html   one page per post
+//   blog/<section>/index.html one page per section, listing its posts
 //   blog/feed.xml            RSS feed
 //   sitemap.xml              home page, blog index and every post
 //
@@ -15,8 +16,9 @@
 //   title:        required
 //   date:         required, YYYY-MM-DD
 //   description:  required, one or two sentences (used as the lede, the search snippet and the RSS summary)
-//   type:         required, one of: ml, build-log, note, essay
+//   section:      required, one of: dispatch, build-log, notebook, lab (see SECTIONS below)
 //   tags:         optional list
+//   sources:      required for dispatch posts, a list of { title, url } the post is based on
 //   updated:      optional YYYY-MM-DD
 //   draft:        optional, true keeps the post out of the build
 //
@@ -34,7 +36,12 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://saadbinasad.dev';
 const POSTS_DIR = path.join(ROOT, 'content', 'posts');
 const OUT = path.join(ROOT, 'blog');
-const TYPES = { ml: 'ML write-up', 'build-log': 'Build log', note: 'Short note', essay: 'Essay' };
+const SECTIONS = {
+  dispatch: { name: 'AI Dispatch', blurb: 'What is moving in AI, taken from the labs, the papers and the people building it. Every post lists its sources.' },
+  'build-log': { name: 'Build Log', blurb: 'Building this site, Endpoints and whatever else is on the bench: what worked, what broke and how it got fixed.' },
+  notebook: { name: 'ML Notebook', blurb: 'Models, features and evaluations, with the numbers, and what I learned getting them to work.' },
+  lab: { name: 'Lab Notes', blurb: 'Notes from research in progress. The topics stay private until the work is out.' },
+};
 const OG_IMAGE = `${SITE}/assets/og.png`;
 const releaseTime = (date) => new Date(`${date}T22:00:00+05:00`); // 10 PM PKT
 
@@ -53,22 +60,29 @@ function loadPosts() {
     if (!file.endsWith('.md') || file.startsWith('_')) continue;
     const { data, content } = matter(fs.readFileSync(path.join(POSTS_DIR, file), 'utf8'));
     if (data.draft === true) continue;
-    for (const k of ['title', 'date', 'description', 'type']) {
+    for (const k of ['title', 'date', 'description', 'section']) {
       if (!data[k]) throw new Error(`${file}: missing front matter field "${k}"`);
     }
     const date = data.date instanceof Date ? data.date.toISOString().slice(0, 10) : String(data.date);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`${file}: date must look like 2026-03-14`);
     if (releaseTime(date) > Date.now()) { console.log(`scheduled, not built yet: ${file} (out ${date} at 10 PM PKT)`); continue; }
-    if (!TYPES[data.type]) throw new Error(`${file}: type must be one of ${Object.keys(TYPES).join(', ')}`);
+    if (!SECTIONS[data.section]) throw new Error(`${file}: section must be one of ${Object.keys(SECTIONS).join(', ')}`);
+    const sources = (data.sources || []).map((s) => ({ title: String(s.title || ''), url: String(s.url || '') }));
+    if (sources.some((s) => !s.title || !/^https:\/\//.test(s.url))) throw new Error(`${file}: every source needs a title and an https:// url`);
+    if (data.section === 'dispatch' && !sources.length) throw new Error(`${file}: AI Dispatch posts must list their sources`);
     const slug = file.replace(/\.md$/, '').replace(/^\d{4}-\d{2}-\d{2}-/, '');
     if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) throw new Error(`${file}: the URL slug "${slug}" may only use lowercase letters, numbers and hyphens`);
     const updated = data.updated ? (data.updated instanceof Date ? data.updated.toISOString().slice(0, 10) : String(data.updated)) : date;
     let html = marked.parse(content);
     html = html.replace(/<h([23])>(.*?)<\/h\1>/g, (_, l, t) => `<h${l} id="${slugify(t)}">${t}</h${l}>`);
-    posts.push({ slug, title: String(data.title), date, updated, description: String(data.description), type: data.type, tags: (data.tags || []).map(String), html, minutes: readingMinutes(content) });
+    posts.push({ slug, title: String(data.title), date, updated, description: String(data.description), section: data.section, sources, tags: (data.tags || []).map(String), html, minutes: readingMinutes(content) });
   }
   const slugs = new Set();
-  for (const p of posts) { if (slugs.has(p.slug)) throw new Error(`two posts share the URL slug "${p.slug}"`); slugs.add(p.slug); }
+  for (const p of posts) {
+    if (slugs.has(p.slug)) throw new Error(`two posts share the URL slug "${p.slug}"`);
+    if (SECTIONS[p.slug] || p.slug === 'feed.xml') throw new Error(`the post slug "${p.slug}" is taken by a section page`);
+    slugs.add(p.slug);
+  }
   return posts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 }
 
@@ -130,26 +144,38 @@ const footer = `<footer>
 `;
 
 const ld = (obj) => `<script type="application/ld+json">\n${JSON.stringify(obj, null, 2)}\n</script>`;
+const BLOG_DESC = 'AI news, build logs, ML write-ups and research notes by Saad Bin Asad.';
 const PERSON = { '@type': 'Person', '@id': `${SITE}/#person`, name: 'Saad Bin Asad', url: `${SITE}/` };
 
 // ---------- pages ----------
-function indexPage(posts) {
+const sectionNav = (current) => `<nav class="section-nav" aria-label="Sections">
+    <a href="/blog/"${current ? '' : ' aria-current="page"'}>All</a>
+${Object.entries(SECTIONS).map(([k, s]) => `    <a href="/blog/${k}/"${current === k ? ' aria-current="page"' : ''}>${esc(s.name)}</a>`).join('\n')}
+  </nav>`;
+
+// The blog index (no section) or one section's page.
+function listPage(posts, section) {
+  const sec = section && SECTIONS[section];
   const list = posts.length
     ? `<ul class="post-list">
 ${posts.map((p) => `  <li class="post-item"><a href="/blog/${p.slug}/">
-    <div class="post-meta"><time datetime="${p.date}">${fmtDate(p.date)}</time><br />${esc(TYPES[p.type])}</div>
+    <div class="post-meta"><time datetime="${p.date}">${fmtDate(p.date)}</time><br />${esc(SECTIONS[p.section].name)}</div>
     <div><h2>${esc(p.title)}</h2><p>${esc(p.description)}</p>${p.tags.length ? `<div class="post-tags">${p.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}</div>
   </a></li>`).join('\n')}
 </ul>`
-    : `<p class="empty">No posts yet. The first one is on its way. You can <a href="/blog/feed.xml">follow the RSS feed</a> to hear when it lands.</p>`;
-  const desc = 'Write-ups on machine learning, build logs, short notes and essays by Saad Bin Asad.';
+    : `<p class="empty">No posts here yet. The first one is on its way. You can <a href="/blog/feed.xml">follow the RSS feed</a> to hear when it lands.</p>`;
+  const urlPath = sec ? `/blog/${section}/` : '/blog/';
+  const desc = sec ? `${sec.name}: ${sec.blurb}` : BLOG_DESC;
+  const posting = (p) => ({ '@type': 'BlogPosting', headline: p.title, url: `${SITE}/blog/${p.slug}/`, datePublished: p.date });
   return head({
-    title: 'Blog | Saad Bin Asad', description: desc, urlPath: '/blog/',
-    jsonLd: ld({ '@context': 'https://schema.org', '@type': 'Blog', '@id': `${SITE}/blog/#blog`, url: `${SITE}/blog/`, name: 'Saad Bin Asad: blog', description: desc, inLanguage: 'en', author: PERSON,
-      blogPost: posts.map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: `${SITE}/blog/${p.slug}/`, datePublished: p.date })) }),
+    title: sec ? `${sec.name} | Saad Bin Asad` : 'Blog | Saad Bin Asad', description: desc, urlPath,
+    jsonLd: ld(sec
+      ? { '@context': 'https://schema.org', '@type': 'CollectionPage', url: SITE + urlPath, name: sec.name, description: sec.blurb, inLanguage: 'en', isPartOf: { '@type': 'Blog', '@id': `${SITE}/blog/#blog` }, hasPart: posts.map(posting) }
+      : { '@context': 'https://schema.org', '@type': 'Blog', '@id': `${SITE}/blog/#blog`, url: `${SITE}/blog/`, name: 'Saad Bin Asad: blog', description: desc, inLanguage: 'en', author: PERSON, blogPost: posts.map(posting) }),
   }) + header('blog') + `<main class="blog-main" id="top">
-  <h1 class="blog-title">Blog</h1>
-  <p class="blog-intro">ML write-ups, build logs, short notes and the occasional essay. New posts every Wednesday and Saturday at 10 PM PKT. <a href="/blog/feed.xml">Follow the RSS feed</a>.</p>
+  <h1 class="blog-title">${sec ? esc(sec.name) : 'Blog'}</h1>
+  <p class="blog-intro">${sec ? esc(sec.blurb) : 'AI news, build logs, ML write-ups and notes from the lab.'} New posts every Wednesday and Saturday at 10 PM PKT. <a href="/blog/feed.xml">Follow the RSS feed</a>.</p>
+  ${sectionNav(section)}
   ${list}
 </main>
 ` + footer;
@@ -164,14 +190,20 @@ function postPage(p) {
   }) + header('blog') + `<main class="blog-main" id="top">
   <article>
     <header class="post-head">
-      <div class="post-meta"><time datetime="${p.date}">${fmtDate(p.date)}</time> &nbsp; ${esc(TYPES[p.type])} &nbsp; ${p.minutes} min read</div>
+      <div class="post-meta"><time datetime="${p.date}">${fmtDate(p.date)}</time> &nbsp; <a href="/blog/${p.section}/">${esc(SECTIONS[p.section].name)}</a> &nbsp; ${p.minutes} min read</div>
       <h1>${esc(p.title)}</h1>
       <p class="lede">${esc(p.description)}</p>
     </header>
     <div class="prose">
 ${p.html}
-    </div>
-    <div class="post-foot"><a href="/blog/">All posts</a>${p.tags.length ? `<span class="post-tags">${p.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</span>` : ''}</div>
+    </div>${p.sources.length ? `
+    <section class="sources" aria-labelledby="sources">
+      <h2 id="sources">Sources</h2>
+      <ol>
+${p.sources.map((s) => `        <li><a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a></li>`).join('\n')}
+      </ol>
+    </section>` : ''}
+    <div class="post-foot"><a href="/blog/${p.section}/">More from ${esc(SECTIONS[p.section].name)}</a>${p.tags.length ? `<span class="post-tags">${p.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</span>` : ''}</div>
   </article>
 </main>
 ` + footer;
@@ -184,6 +216,7 @@ function feedXml(posts) {
       <guid isPermaLink="true">${SITE}/blog/${p.slug}/</guid>
       <pubDate>${releaseTime(p.date).toUTCString()}</pubDate>
       <description>${esc(p.description)}</description>
+      <category>${esc(SECTIONS[p.section].name)}</category>
 ${p.tags.map((t) => `      <category>${esc(t)}</category>`).join('\n')}
     </item>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -191,7 +224,7 @@ ${p.tags.map((t) => `      <category>${esc(t)}</category>`).join('\n')}
   <channel>
     <title>Saad Bin Asad: blog</title>
     <link>${SITE}/blog/</link>
-    <description>ML write-ups, build logs, short notes and essays by Saad Bin Asad.</description>
+    <description>${BLOG_DESC}</description>
     <language>en</language>
     <atom:link href="${SITE}/blog/feed.xml" rel="self" type="application/rss+xml" />
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
@@ -219,6 +252,7 @@ ${[
       <image:title>Saad Bin Asad, ML engineer</image:title>
     </image:image>`),
     url(`${SITE}/blog/`, blogDate, 'weekly', '0.8'),
+    ...Object.keys(SECTIONS).map((k) => url(`${SITE}/blog/${k}/`, posts.find((p) => p.section === k)?.date || blogDate, 'weekly', '0.6')),
     ...posts.map((p) => url(`${SITE}/blog/${p.slug}/`, p.updated, 'monthly', '0.7')),
   ].join('\n')}
 </urlset>
@@ -229,7 +263,11 @@ ${[
 const posts = loadPosts();
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
-fs.writeFileSync(path.join(OUT, 'index.html'), indexPage(posts));
+fs.writeFileSync(path.join(OUT, 'index.html'), listPage(posts));
+for (const k of Object.keys(SECTIONS)) {
+  fs.mkdirSync(path.join(OUT, k), { recursive: true });
+  fs.writeFileSync(path.join(OUT, k, 'index.html'), listPage(posts.filter((p) => p.section === k), k));
+}
 for (const p of posts) {
   fs.mkdirSync(path.join(OUT, p.slug), { recursive: true });
   fs.writeFileSync(path.join(OUT, p.slug, 'index.html'), postPage(p));

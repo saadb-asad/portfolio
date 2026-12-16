@@ -17,6 +17,30 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://saadbinasad.dev/blog/dispatch/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://saadbinasad.dev/blog/build-log/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://saadbinasad.dev/blog/notebook/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://saadbinasad.dev/blog/lab/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://saadbinasad.dev/blog/hello/</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>

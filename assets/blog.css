@@ -22,6 +22,11 @@ body { min-height: 100dvh; display: flex; flex-direction: column; }
 .post-tags { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--mono); font-size: .78rem; color: var(--muted); }
 .empty { margin-top: clamp(40px, 7vw, 72px); padding-top: 28px; border-top: 1px solid var(--line); color: var(--muted); }
 .empty a, .blog-intro a { color: var(--ink); border-bottom: 1px solid var(--accent); }
+.section-nav { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 8px 22px; font-family: var(--mono); font-size: .82rem; color: var(--muted); }
+.section-nav a { padding-block: 4px; border-bottom: 1px solid transparent; transition: color .3s, border-color .3s; }
+.section-nav a:hover { color: var(--ink); }
+.section-nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+.section-nav + .post-list, .section-nav + .empty { margin-top: clamp(28px, 5vw, 48px); }
 
 /* post */
 .post-head .post-meta { margin-bottom: 18px; }
@@ -43,6 +48,13 @@ body { min-height: 100dvh; display: flex; flex-direction: column; }
 .prose hr { border: 0; border-top: 1px solid var(--line); }
 .prose table { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .prose th, .prose td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+.post-head .post-meta a { color: var(--ink); border-bottom: 1px solid var(--accent); }
+.sources { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); }
+.sources h2 { font-family: var(--mono); font-size: .82rem; font-weight: 500; letter-spacing: .01em; color: var(--muted); }
+.sources ol { margin-top: 14px; padding-left: 1.4em; font-size: .95rem; line-height: 1.6; color: var(--muted); }
+.sources li + li { margin-top: .4em; }
+.sources a { color: var(--ink); border-bottom: 1px solid var(--accent); overflow-wrap: anywhere; }
+.sources a:hover { color: var(--accent); }
 .post-foot { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: .95rem; }
 .post-foot a { color: var(--ink); border-bottom: 1px solid var(--accent); }
 
