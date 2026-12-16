@@ -6,7 +6,14 @@
     <description>ML write-ups, build logs, short notes and essays by Saad Bin Asad.</description>
     <language>en</language>
     <atom:link href="https://saadbinasad.dev/blog/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Sat, 12 Dec 2026 12:10:16 GMT</lastBuildDate>
-
+    <lastBuildDate>Wed, 16 Dec 2026 16:45:12 GMT</lastBuildDate>
+    <item>
+      <title>Hello, and why this blog exists</title>
+      <link>https://saadbinasad.dev/blog/hello/</link>
+      <guid isPermaLink="true">https://saadbinasad.dev/blog/hello/</guid>
+      <pubDate>Wed, 16 Dec 2026 00:00:00 GMT</pubDate>
+      <description>The first post. What I'll write about here, why I'm writing it down at all, and what you can expect from the posts that follow.</description>
+      <category>meta</category>
+    </item>
   </channel>
 </rss>
