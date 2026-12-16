@@ -62,6 +62,12 @@
     var r = rng(7);
     var ax = mobile ? W * 0.5 : W * 0.7, ay = mobile ? H * 0.26 : H * 0.5;
     var R = mobile ? Math.min(W * 0.38, H * 0.15) : Math.min(W * 0.26, H * 0.34);
+    if (mobile) {      // phones: centre the shapes in the space between the nav and the tallest block of copy, so neither crowds the other
+      var top = 64, bottom = H;
+      document.querySelectorAll('main .beat .copy, main .how .copy').forEach(function (c) { bottom = Math.min(bottom, c.getBoundingClientRect().top - c.closest('.s').getBoundingClientRect().top); });
+      var free = Math.max(bottom - 28 - top, H * 0.3);
+      ay = top + free / 2; R = Math.min(W * 0.38, free * 0.36);
+    }
     var lines = ['Saad Bin Asad'];
 
     function nameForm(cy) {
@@ -285,7 +291,7 @@
     // decision boundary, drawn once the test formation is reached
     var wl = Math.min(Math.max(cur - 3, 0), 1) * Math.min(Math.max(5 - cur, 0), 1) * dimNow;   // in as the test screen arrives, out as the name re-forms for the contact screen
     if (wl > 0.02 && window.__anchor) {
-      var an = window.__anchor, ang = -1.4 + Math.sin(tt * 0.6) * 0.07, L = an.R * 1.5;
+      var an = window.__anchor, ang = -1.4 + Math.sin(tt * 0.6) * 0.07, L = an.R * (mobile ? 1.1 : 1.5);
       ctx.strokeStyle = 'rgba(' + ACCENT[0] + ',' + ACCENT[1] + ',' + ACCENT[2] + ',' + 0.85 * wl + ')'; ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(an.ax - Math.cos(ang) * L, an.ay - Math.sin(ang) * L);
