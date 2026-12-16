@@ -67,6 +67,10 @@
 
   h2 { font-size: clamp(2.4rem, 5.4vw, 5rem); line-height: 1.1; letter-spacing: -0.035em; font-weight: 600; max-width: 13ch; }
   h2 em { font-style: italic; color: var(--accent); padding-right: .04em; }
+  /* key words get an accent line that draws in, left to right, just after their heading arrives */
+  .mark { position: relative; white-space: nowrap; }
+  .mark::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.04em; height: max(2px, .055em); background: var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform 1s cubic-bezier(.65,0,.35,1) .55s; }
+  .mark.drawn::after { transform: scaleX(1); }
   .lede { margin-top: 22px; max-width: 40ch; color: var(--muted); font-size: clamp(1rem, 1.35vw, 1.2rem); }
   .copy { max-width: min(560px, 100%); }
 

@@ -319,6 +319,13 @@
       gsap.from(items, Object.assign({ y: 34, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: 0.09, clearProps: 'transform,opacity,filter',
         scrollTrigger: { trigger: s, start: 'top 62%', once: true } }, mobile ? {} : { filter: 'blur(10px)' }));
     });
+    // underlined key words: draw the line once the word is well into view
+    var marks = document.querySelectorAll('.mark');
+    if (reduce || !('IntersectionObserver' in window)) marks.forEach(function (m) { m.classList.add('drawn'); });
+    else {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('drawn'); io.unobserve(e.target); } }); }, { threshold: 1, rootMargin: '0px 0px -12% 0px' });
+      marks.forEach(function (m) { io.observe(m); });
+    }
     if (!reduce) gsap.from('.hero .reveal', Object.assign({ y: 26, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.1, delay: 1.4, clearProps: 'transform,opacity,filter' }, mobile ? {} : { filter: 'blur(8px)' }));
   }
 
