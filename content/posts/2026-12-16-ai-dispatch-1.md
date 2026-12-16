@@ -1,6 +1,6 @@
 ---
 title: "AI Dispatch #1: stronger models, tighter doors"
-date: 2026-12-19
+date: 2026-12-16
 description: OpenAI ships GPT-6.3 Astra, Anthropic and OpenAI find weak spots in internet cryptography, Google turns Gemini into an agent and keeps its best cyber model behind a gate. The first two weeks of December in AI.
 section: dispatch
 tags: [openai, anthropic, google, qwen, ai-safety]
@@ -73,4 +73,4 @@ Anthropic joins the Nasdaq-100 before the market opens on Monday, 21 December, a
 
 Put this fortnight together and the pattern is clear. When a model crosses a line on offensive capability, the labs now ship it with the dangerous parts behind a gate. That happened with GPT-6.3 Astra's cyber limits, Claude's cryptography block and Titanium's partner-only access. The frontier is getting stronger and less open at the same time. Meanwhile, open-weight models like Qwen4 keep raising the floor for what anyone can run.
 
-See you Wednesday.
+See you Saturday.
