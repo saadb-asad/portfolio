@@ -6,7 +6,17 @@
     <description>AI news, build logs, ML write-ups and research notes by Saad Bin Asad.</description>
     <language>en</language>
     <atom:link href="https://saadbinasad.dev/blog/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Sat, 19 Dec 2026 20:24:01 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 20:29:54 GMT</lastBuildDate>
+    <item>
+      <title>Lab Notes #1: starting a paper, out loud</title>
+      <link>https://saadbinasad.dev/blog/lab-notes-1/</link>
+      <guid isPermaLink="true">https://saadbinasad.dev/blog/lab-notes-1/</guid>
+      <pubDate>Sun, 20 Dec 2026 17:00:00 GMT</pubDate>
+      <description>This week I start work on a research paper in ML and AI. Lab Notes is where I'll log how it goes, without saying what it's about until it's out.</description>
+      <category>Lab Notes</category>
+      <category>research</category>
+      <category>meta</category>
+    </item>
     <item>
       <title>AI Dispatch #2: models that listen while they look</title>
       <link>https://saadbinasad.dev/blog/ai-dispatch-2/</link>
